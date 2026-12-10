@@ -283,6 +283,19 @@
   <video id="hiddenMedia" playsinline style="display:none;"></video>
 
   <script>
+    // Safety: roundRect support for older browsers
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        r = Math.min(r || 0, w / 2, h / 2);
+        this.moveTo(x + r, y);
+        this.arcTo(x + w, y, x + w, y + h, r);
+        this.arcTo(x + w, y + h, x, y + h, r);
+        this.arcTo(x, y + h, x, y, r);
+        this.arcTo(x, y, x + w, y, r);
+        this.closePath();
+      };
+    }
+
     const canvas = document.getElementById('studioCanvas');
     const ctx = canvas.getContext('2d');
 
@@ -495,20 +508,4 @@ Avantika... ab aayi baat samajh mein? Ab dhyan se padhna, theek hai... tumhare e
 
         if (mediaEl.src && mediaEl.paused) playMedia();
       } catch (err) {
-        alert('Direct recording is browser mein block hai—kripya "Clean FS" button daba kar phone ka Screen Recorder use karein!');
-      }
-    }
-
-    function closeExportModal() {
-      document.getElementById('exportModal').classList.remove('open');
-      document.getElementById('previewVideo').pause();
-    }
-
-    function drawBackground(t) {
-      if (state.bg === 0) {
-        const g = ctx.createLinearGradient(0, 0, 0, 1280);
-        g.addColorStop(0, '#0f172a');
-        g.addColorStop(1, '#1e1b4b');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, 720, 1280);
-    
+        alert('Direct recording is browser mein block hai—kripya "Clean FS" button daba kar phone 
