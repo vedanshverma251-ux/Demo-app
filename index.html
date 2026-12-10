@@ -3,297 +3,451 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0d111a" />
+  <meta name="theme-color" content="#0b0d14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="2D Creator Studio Pro" />
-  <title>2D Creator Studio Pro</title>
+  <meta name="apple-mobile-web-app-title" content="Cinema 2D Studio Pro" />
+  <title>Cinema-Grade Character Studio</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      background: #0b0e17;
+      background: #07080c;
       color: #f8fafc;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       height: 100dvh;
       display: flex;
-      flex-direction: column;
+      justify-content: center;
+      align-items: center;
       overflow: hidden;
       user-select: none;
     }
-    .topbar {
+
+    /* 9:16 Cinema Frame Container */
+    .cinema-frame {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      background: #0f111a;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    /* Top Glass Header (Zero Overlap Layout) */
+    .hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .scene-pill {
+      pointer-events: auto;
+      background: rgba(18, 20, 28, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      border-radius: 14px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 6px 8px;
-      background: #121726;
-      border-bottom: 1px solid #1e293b;
-      gap: 4px;
+      gap: 8px;
+      max-width: calc(100% - 108px);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 10px #fbbf24;
       flex-shrink: 0;
     }
-    .btn-xs {
-      background: #1c2438;
-      color: #e2e8f0;
-      border: 1px solid #2d3852;
-      border-radius: 99px;
-      padding: 4px 9px;
+
+    .scene-title {
       font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #f8fafc;
+      line-height: 1.3;
+      text-transform: uppercase;
+    }
+
+    .scene-sub {
+      font-size: 10px;
+      color: #fbbf24;
       font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+
+    .hud-toggle-btn {
+      pointer-events: auto;
+      background: rgba(18, 20, 28, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fbbf24;
+      border-radius: 99px;
+      padding: 8px 13px;
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       white-space: nowrap;
-      transition: transform 0.1s, background 0.15s, border-color 0.15s;
-    }
-    .btn-xs:active { transform: scale(0.95); }
-    .btn-xs.active { background: #2563eb; border-color: #60a5fa; color: #fff; box-shadow: 0 0 10px rgba(37,99,235,0.45); }
-    .btn-xs.green { background: #16a34a; border-color: #4ade80; color: #fff; }
-    .bg-dots { display: flex; gap: 5px; align-items: center; }
-    .dot {
-      width: 16px; height: 16px; border-radius: 50%;
-      border: 1.5px solid #475569; cursor: pointer;
-    }
-    .dot.active { border-color: #fbbf24; transform: scale(1.18); box-shadow: 0 0 8px rgba(251,191,36,0.65); }
-
-    .script-panel {
-      background: #161d2f;
-      border-bottom: 1px solid #28334e;
-      padding: 6px 8px;
-      display: none;
-      flex-direction: column;
-      gap: 4px;
       flex-shrink: 0;
+      transition: transform 0.12s, background 0.2s;
     }
-    .script-panel.open { display: flex; }
-    .script-box {
-      height: 54px;
-      overflow-y: auto;
-      font-size: 12px;
-      line-height: 1.45;
-      color: #f1f5f9;
-      background: #0d111a;
-      padding: 6px 8px;
-      border-radius: 8px;
-      border: 1px solid #28334e;
-    }
-    .script-controls { display: flex; gap: 5px; justify-content: space-between; align-items: center; }
+    .hud-toggle-btn:active { transform: scale(0.95); }
 
-    .stage-wrap {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 6px;
-      min-height: 0;
-      position: relative;
-      background: #080b12;
-    }
-    canvas {
-      height: 100%;
-      max-width: 100%;
-      aspect-ratio: 9 / 16;
-      border-radius: 16px;
-      box-shadow: 0 14px 40px rgba(0,0,0,0.85);
-      background: #131826;
-      display: block;
-    }
+    /* Rec Indicator */
     .rec-badge {
       position: absolute;
-      top: 14px;
+      top: 66px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(220, 38, 38, 0.94);
+      background: rgba(220, 38, 38, 0.92);
       color: #fff;
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 10px;
+      padding: 3px 11px;
       border-radius: 99px;
       display: none;
       align-items: center;
       gap: 5px;
-      z-index: 10;
+      z-index: 25;
     }
     .rec-badge.show { display: flex; }
     .rec-dot { width: 7px; height: 7px; background: #fff; border-radius: 50%; animation: blink 1s infinite; }
     @keyframes blink { 50% { opacity: 0.2; } }
 
-    .dock {
-      background: #121726;
-      border-top: 1px solid #1e293b;
-      padding: 6px 8px 8px;
+    /* Teleprompter Floating Glass Card */
+    .script-card {
+      position: absolute;
+      top: 68px;
+      left: 12px;
+      right: 12px;
+      background: rgba(14, 17, 26, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 14px;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 22;
+    }
+    .script-card.open { display: flex; }
+    .script-text {
+      height: 62px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #f1f5f9;
+      padding-right: 4px;
+    }
+
+    /* Bottom Cinema Glass Control Deck (Matches Screenshot Aesthetic) */
+    .hud-bottom {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      background: rgba(16, 18, 26, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 10px 12px 12px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      flex-shrink: 0;
+      gap: 8px;
+      z-index: 20;
+      transition: opacity 0.28s ease, transform 0.28s ease;
     }
-    .row {
-      display: flex;
+
+    body.hud-hidden .hud-bottom,
+    body.hud-hidden .scene-pill,
+    body.hud-hidden .script-card {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
+    }
+
+    /* Camera Shot Selector Box */
+    .cam-box {
+      background: rgba(10, 12, 18, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
+    }
+    .cam-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #cbd5e1;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s;
+    }
+    .cam-btn.active {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fbbf24;
+    }
+
+    /* Atmosphere Sliders (SUNSET <-> TWILIGHT & WIND) */
+    .sliders-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 2px 2px;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+    }
+    .slider-row span.gold { color: #fbbf24; min-width: 56px; }
+    .slider-row span.right-lbl { min-width: 58px; text-align: right; color: #cbd5e1; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      flex: 1;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 99px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+      cursor: pointer;
+    }
+
+    /* Horizontal Scroll Pills for Gestures, Emotes & Props */
+    .pill-row {
+      display: flex;
+      gap: 5px;
       overflow-x: auto;
       scrollbar-width: none;
       align-items: center;
     }
-    .row::-webkit-scrollbar { display: none; }
-    .row-label {
-      font-size: 10px;
-      color: #94a3b8;
-      font-weight: 700;
-      text-transform: uppercase;
-      min-width: 44px;
-      flex-shrink: 0;
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill {
+      background: rgba(30, 35, 48, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border-radius: 99px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s;
     }
-    .action-bar {
+    .pill:active { transform: scale(0.95); }
+    .pill.active {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: #fbbf24;
+      color: #fbbf24;
+    }
+
+    /* Bottom Primary Action Bar */
+    .action-row {
       display: grid;
-      grid-template-columns: 1.3fr 0.75fr 1.2fr 0.9fr;
-      gap: 4px;
+      grid-template-columns: 1.25fr 0.75fr 0.75fr 1.15fr;
+      gap: 6px;
       margin-top: 2px;
     }
-    .action-btn {
-      padding: 7px 4px;
-      border-radius: 8px;
-      border: none;
+    .gold-btn {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(217, 119, 6, 0.28));
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fbbf24;
+      border-radius: 12px;
+      padding: 8px 6px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 4px;
     }
-    .action-btn:active { transform: scale(0.96); }
-
-    body.fullscreen-clean .topbar,
-    body.fullscreen-clean .script-panel,
-    body.fullscreen-clean .dock,
-    body.fullscreen-clean .rec-badge { display: none !important; }
-    body.fullscreen-clean .stage-wrap { padding: 0; background: #000; }
-    body.fullscreen-clean canvas { border-radius: 0; width: 100vw; height: 100dvh; object-fit: contain; }
-    .fs-hint {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.88); color: #e2e8f0;
-      font-size: 11px; padding: 5px 12px; border-radius: 99px;
-      pointer-events: none; opacity: 0; transition: opacity 0.4s; z-index: 50;
+    .gold-btn:active { transform: scale(0.96); }
+    .rec-btn {
+      background: rgba(220, 38, 38, 0.25);
+      border: 1px solid rgba(248, 113, 113, 0.7);
+      color: #fca5a5;
     }
-    body.fullscreen-clean .fs-hint.visible { opacity: 1; }
+    .rec-btn.recording {
+      background: #dc2626;
+      color: #fff;
+    }
 
+    /* Modals */
     .modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.84);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);
       display: none; align-items: center; justify-content: center;
       padding: 16px; z-index: 100;
     }
     .modal.open { display: flex; }
     .modal-card {
-      background: #182032; border: 1px solid #334155; border-radius: 14px;
-      width: 100%; max-width: 380px; padding: 14px;
+      background: #141824; border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 16px; width: 100%; max-width: 380px; padding: 14px;
       display: flex; flex-direction: column; gap: 10px;
     }
     textarea, input[type="text"] {
-      width: 100%; background: #0d111a; color: #f8fafc;
-      border: 1px solid #334155; border-radius: 8px; padding: 8px; font-size: 12px;
+      width: 100%; background: #0a0c12; color: #f8fafc;
+      border: 1px solid #2d3548; border-radius: 10px; padding: 8px; font-size: 12px;
     }
-    textarea { height: 140px; }
+    textarea { height: 130px; }
   </style>
 </head>
 <body>
 
-  <!-- Top Bar -->
-  <div class="topbar">
-    <button class="btn-xs active" id="btnOutfit" onclick="toggleOutfit()">👕 VYRO 18</button>
-    <div class="bg-dots">
-      <div class="dot active" style="background:radial-gradient(circle at 75% 25%, #f59e0b, #151b2b 65%)" onclick="setBg(0, this)" title="Golden Rim Studio"></div>
-      <div class="dot" style="background:linear-gradient(135deg,#0f172a,#1e3a8a)" onclick="setBg(1, this)" title="Cyber Blue"></div>
-      <div class="dot" style="background:#e2e8f0" onclick="setBg(2, this)" title="Clean Light"></div>
-      <div class="dot" style="background:#00b140" onclick="setBg(3, this)" title="Green Screen"></div>
-    </div>
-    <button class="btn-xs active" id="btnCamZoom" onclick="toggleAutoCam()">🎥 Cam: AUTO</button>
-    <button class="btn-xs" id="btnTalk" onclick="toggleManualTalk()">🗣️ Talk</button>
-    <button class="btn-xs" id="btnScriptToggle" onclick="toggleScriptPanel()">📜 Script</button>
-  </div>
-
-  <!-- Collapsible Teleprompter -->
-  <div class="script-panel" id="scriptPanel">
-    <div class="script-box" id="scriptDisplay"></div>
-    <div class="script-controls">
-      <div style="display:flex;gap:4px;">
-        <button class="btn-xs green" id="btnScroll" onclick="toggleScroll()">▶ Scroll</button>
-        <button class="btn-xs" onclick="resetScroll()">↺ Top</button>
+  <div class="cinema-frame">
+    <!-- Top Glass HUD (Fixed No-Overlap Layout) -->
+    <div class="hud-top">
+      <div class="scene-pill">
+        <div class="status-dot"></div>
+        <div>
+          <div class="scene-title" id="hudSceneTitle">CREATOR STUDIO • GOLDEN DUSK</div>
+          <div class="scene-sub" id="hudCamSub">STUDIO PORTRAIT • 60 FPS</div>
+        </div>
       </div>
-      <button class="btn-xs" onclick="openEditModal()">✏️ Edit Script & Hook</button>
+      <button class="hud-toggle-btn" id="btnToggleHud" onclick="toggleHUD()">👁️ Hide HUD</button>
     </div>
-  </div>
 
-  <!-- Stage -->
-  <div class="stage-wrap" id="stageWrap" onclick="handleStageClick()">
     <div class="rec-badge" id="recBadge"><div class="rec-dot"></div><span id="recTimer">REC 00:00</span></div>
+
+    <!-- Floating Script Teleprompter -->
+    <div class="script-card" id="scriptPanel">
+      <div class="script-text" id="scriptDisplay"></div>
+      <div style="display:flex;justify-content:space-between;gap:6px;">
+        <div style="display:flex;gap:5px;">
+          <button class="pill active" id="btnScroll" onclick="toggleScroll()">▶ Scroll</button>
+          <button class="pill" onclick="resetScroll()">↺ Top</button>
+        </div>
+        <button class="pill" onclick="openEditModal()">✏️ Edit Script & Hook</button>
+      </div>
+    </div>
+
+    <!-- Main 9:16 Cinema Canvas -->
     <canvas id="studioCanvas" width="720" height="1280"></canvas>
-  </div>
-  <div class="fs-hint" id="fsHint">Tap anywhere on screen to exit Full-Screen</div>
 
-  <!-- Compact Control Dock -->
-  <div class="dock">
-    <div class="row">
-      <span class="row-label">Action</span>
-      <button class="btn-xs active" data-g="idle" onclick="setGesture('idle', this)">🧍 Idle</button>
-      <button class="btn-xs" data-g="wave" onclick="setGesture('wave', this)">👋 Wave</button>
-      <button class="btn-xs" data-g="point" onclick="setGesture('point', this)">👉 Point You</button>
-      <button class="btn-xs" data-g="explain" onclick="setGesture('explain', this)">🙌 Explain</button>
-      <button class="btn-xs" data-g="stop" onclick="setGesture('stop', this)">✋ Wait</button>
-      <button class="btn-xs" data-g="thumbs" onclick="setGesture('thumbs', this)">👍 Thumbs Up</button>
-    </div>
-    <div class="row">
-      <span class="row-label">Emote</span>
-      <button class="btn-xs active" data-e="friendly" onclick="setEmote('friendly', this)">😊 Happy</button>
-      <button class="btn-xs" data-e="excited" onclick="setEmote('excited', this)">🤩 Excited</button>
-      <button class="btn-xs" data-e="thinking" onclick="setEmote('thinking', this)">🤔 Thinking</button>
-      <button class="btn-xs" data-e="mindblown" onclick="setEmote('mindblown', this)">🤯 Shocked</button>
-      <button class="btn-xs" data-e="wink" onclick="setEmote('wink', this)">😉 Wink</button>
-      <button class="btn-xs" data-e="fire" onclick="setEmote('fire', this)">🔥 Motivate</button>
-    </div>
-    <div class="row">
-      <span class="row-label">Props</span>
-      <button class="btn-xs active" data-p="none" onclick="setProp('none', this)">🚫 None</button>
-      <button class="btn-xs" data-p="notebook" onclick="setProp('notebook', this)">📓 Copy-Pen</button>
-      <button class="btn-xs" data-p="mic" onclick="setProp('mic', this)">🎙️ Mic</button>
-      <button class="btn-xs" data-p="hearts" onclick="setProp('hearts', this)">❤️ Hearts</button>
-      <button class="btn-xs" data-p="banner" onclick="setProp('banner', this)">🏷️ Hook Card</button>
-      <button class="btn-xs" data-p="eq" onclick="setProp('eq', this)">📊 Sound Wave</button>
-    </div>
-    <div class="action-bar">
-      <label class="action-btn" style="background:#0284c7;cursor:pointer;">
-        🎵 Audio/Vid
-        <input type="file" id="mediaInput" accept="audio/*,video/*" style="display:none" onchange="handleMediaUpload(event)" />
-      </label>
-      <button class="action-btn" id="btnPlayMedia" style="background:#334155;" onclick="toggleMediaPlay()">▶ Play</button>
-      <button class="action-btn" id="btnRec" style="background:#dc2626;" onclick="toggleRecord()">⏺ Rec Video</button>
-      <button class="action-btn" style="background:#4f46e5;" onclick="enterFullScreen()">📺 Clean FS</button>
+    <!-- Bottom Cinema Glass Control Deck -->
+    <div class="hud-bottom">
+      <!-- Camera Angles (Like Reference Screenshot) -->
+      <div class="cam-box">
+        <button class="cam-btn active" data-cam="portrait" onclick="setCameraAngle('portrait', this)">Studio Portrait</button>
+        <button class="cam-btn" data-cam="closeup" onclick="setCameraAngle('closeup', this)">Close-Up</button>
+        <button class="cam-btn" data-cam="wide" onclick="setCameraAngle('wide', this)">Wide Stage</button>
+        <button class="cam-btn" data-cam="dramatic" onclick="setCameraAngle('dramatic', this)">Hero Angle</button>
+      </div>
+
+      <!-- Atmosphere & Particle Flow Sliders -->
+      <div class="sliders-grid">
+        <div class="slider-row">
+          <span class="gold">SUNSET</span>
+          <input type="range" id="lightSlider" min="0" max="100" value="25" oninput="updateAtmosphere()" />
+          <span class="right-lbl">TWILIGHT</span>
+        </div>
+        <div class="slider-row">
+          <span class="gold">WIND</span>
+          <input type="range" id="windSlider" min="0" max="100" value="35" oninput="updateAtmosphere()" />
+          <span class="right-lbl" id="windVal">35%</span>
+        </div>
+      </div>
+
+      <!-- Gestures & Outfits Row -->
+      <div class="pill-row">
+        <button class="pill active" id="btnOutfit" onclick="toggleOutfit()">👕 VYRO 18</button>
+        <button class="pill active" data-g="idle" onclick="setGesture('idle', this)">🧍 Idle</button>
+        <button class="pill" data-g="wave" onclick="setGesture('wave', this)">👋 Wave</button>
+        <button class="pill" data-g="point" onclick="setGesture('point', this)">👉 Point</button>
+        <button class="pill" data-g="explain" onclick="setGesture('explain', this)">🙌 Explain</button>
+        <button class="pill" data-g="thumbs" onclick="setGesture('thumbs', this)">👍 Thumbs</button>
+      </div>
+
+      <!-- Emotes & Props Row -->
+      <div class="pill-row">
+        <button class="pill active" data-e="friendly" onclick="setEmote('friendly', this)">😊 Happy</button>
+        <button class="pill" data-e="excited" onclick="setEmote('excited', this)">🤩 Excited</button>
+        <button class="pill" data-e="thinking" onclick="setEmote('thinking', this)">🤔 Think</button>
+        <button class="pill" data-e="mindblown" onclick="setEmote('mindblown', this)">🤯 Shocked</button>
+        <button class="pill" data-e="wink" onclick="setEmote('wink', this)">😉 Wink</button>
+        <button class="pill" data-e="fire" onclick="setEmote('fire', this)">🔥 Motivate</button>
+        <button class="pill" id="btnPropCycle" onclick="cycleProp()">✨ Prop: None</button>
+        <button class="pill" id="btnGreenScreen" onclick="toggleGreenScreen()">🟩 Chroma</button>
+      </div>
+
+      <!-- Primary Action Buttons -->
+      <div class="action-row">
+        <label class="gold-btn" style="cursor:pointer;">
+          ✦ Upload Audio
+          <input type="file" id="mediaInput" accept="audio/*,video/*" style="display:none" onchange="handleMediaUpload(event)" />
+        </label>
+        <button class="gold-btn" id="btnPlayMedia" onclick="toggleMediaPlay()">▶ Play</button>
+        <button class="gold-btn" onclick="toggleScriptPanel()">📜 Script</button>
+        <button class="gold-btn rec-btn" id="btnRec" onclick="toggleRecord()">⏺ Rec Video</button>
+      </div>
     </div>
   </div>
 
-  <!-- Edit Script & Hook Banner Modal -->
+  <!-- Edit Script Modal -->
   <div class="modal" id="editModal">
     <div class="modal-card">
-      <div style="font-weight:700;font-size:14px;">✏️ Edit Hook Card & Script</div>
+      <div style="font-weight:700;font-size:14px;color:#fbbf24;">✏️ Edit Hook Banner & Teleprompter</div>
       <input type="text" id="hookInput" placeholder="Hook Banner Text" />
       <textarea id="scriptInput"></textarea>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button class="btn-xs" onclick="closeEditModal()">Cancel</button>
-        <button class="btn-xs green" onclick="saveScript()">Save Changes</button>
+        <button class="pill" onclick="closeEditModal()">Cancel</button>
+        <button class="pill active" onclick="saveScript()">Save</button>
       </div>
     </div>
   </div>
 
-  <!-- Video Export Preview Modal -->
+  <!-- Export Video Modal -->
   <div class="modal" id="exportModal">
     <div class="modal-card">
-      <div style="font-weight:700;font-size:14px;">🎬 Clean 9:16 Video Ready!</div>
-      <video id="previewVideo" controls playsinline style="width:100%;max-height:320px;border-radius:8px;background:#000;"></video>
+      <div style="font-weight:700;font-size:14px;color:#fbbf24;">🎬 Cinema 9:16 Video Ready!</div>
+      <video id="previewVideo" controls playsinline style="width:100%;max-height:320px;border-radius:10px;background:#000;"></video>
       <div style="display:flex;gap:8px;justify-content:space-between;">
-        <button class="btn-xs" onclick="closeExportModal()">Close</button>
-        <a id="downloadLink" download="2d_creator_studio_video.webm" class="btn-xs green" style="text-decoration:none;">⬇️ Save Video</a>
+        <button class="pill" onclick="closeExportModal()">Close</button>
+        <a id="downloadLink" download="cinema_character_video.webm" class="pill active" style="text-decoration:none;">⬇️ Save Video</a>
       </div>
     </div>
   </div>
@@ -307,14 +461,17 @@
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
     const lerp = (a, b, t) => a + (b - a) * t;
     const damp = (a, b, lambda, dt) => lerp(a, b, 1 - Math.exp(-lambda * dt));
+    const lerpColor = (c1, c2, t) => {
+      const r = Math.round(lerp(c1[0], c2[0], t));
+      const g = Math.round(lerp(c1[1], c2[1], t));
+      const b = Math.round(lerp(c1[2], c2[2], t));
+      return `rgb(${r},${g},${b})`;
+    };
 
     class Spring1D {
       constructor(val = 0, stiffness = 175, damping = 21) {
-        this.x = val;
-        this.v = 0;
-        this.target = val;
-        this.k = stiffness;
-        this.c = damping;
+        this.x = val; this.v = 0; this.target = val;
+        this.k = stiffness; this.c = damping;
       }
       step(dt) {
         const f = -this.k * (this.x - this.target) - this.c * this.v;
@@ -362,27 +519,28 @@
         x: shoulder.x + Math.cos(shoulderAngle) * L1,
         y: shoulder.y + Math.sin(shoulderAngle) * L1
       };
-      const wrist = {
-        x: shoulder.x + dx,
-        y: shoulder.y + dy
-      };
+      const wrist = { x: shoulder.x + dx, y: shoulder.y + dy };
       const forearmAngle = Math.atan2(wrist.y - elbow.y, wrist.x - elbow.x);
-
       return { shoulder, elbow, wrist, shoulderAngle, forearmAngle };
     }
 
+    const propList = ['none', 'notebook', 'mic', 'lanterns', 'banner'];
+    const propLabels = { none: '✨ Prop: None', notebook: '📓 Copy-Pen', mic: '🎙️ Studio Mic', lanterns: '🪔 Glow Diyas', banner: '🏷️ Hook Card' };
+
     let state = {
       outfit: 'vyro',
-      bg: 0,
+      cameraMode: 'portrait',
+      sunsetMix: 0.25, // 0 = Golden Sunset, 1 = Deep Twilight
+      windStrength: 0.35,
+      greenScreen: false,
       gesture: 'idle',
       emote: 'friendly',
+      propIdx: 0,
       prop: 'none',
-      autoCam: true,
       manualTalk: false,
       audioLevel: 0,
       midFreqLevel: 0,
       highFreqLevel: 0,
-      freqBands: new Array(16).fill(0),
       isPlayingMedia: false,
       hookText: 'Padhai Mein Focus Kaise Badhayein? 🧠',
       time: 0,
@@ -392,8 +550,11 @@
       eyeTargetX: 0,
       eyeTargetY: 0,
       eyeTimer: 1.5,
-      camZoom: new Spring1D(1.0, 95, 18),
-      camY: new Spring1D(0, 95, 18),
+      // Camera Springs
+      camZoom: new Spring1D(1.0, 85, 17),
+      camX: new Spring1D(0, 85, 17),
+      camY: new Spring1D(0, 85, 17),
+      // Body & Facial Springs
       hipSwayX: new Spring1D(0, 80, 15),
       spineTilt: new Spring1D(0, 95, 17),
       headTilt: new Spring1D(0, 125, 18),
@@ -416,11 +577,13 @@
       rightWristRot: new Spring1D(-0.2, 130, 18)
     };
 
-    const particles = Array.from({ length: 18 }, () => ({
+    // 3D Parallax Floating Glowing Lanterns / Light Motes
+    const glowParticles = Array.from({ length: 28 }, (_, i) => ({
       x: Math.random() * 720,
       y: Math.random() * 1280,
-      r: 2.5 + Math.random() * 4.5,
-      speed: 14 + Math.random() * 24,
+      z: 0.3 + Math.random() * 0.9, // depth layer
+      r: 2.5 + Math.random() * 5,
+      speed: 14 + Math.random() * 26,
       phase: Math.random() * Math.PI * 2
     }));
 
@@ -433,6 +596,51 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
     const scriptDisplay = document.getElementById('scriptDisplay');
     scriptDisplay.innerText = defaultScript;
 
+    // HUD Toggle (Hide HUD / Show HUD like reference)
+    function toggleHUD() {
+      const hidden = document.body.classList.toggle('hud-hidden');
+      const btn = document.getElementById('btnToggleHud');
+      btn.innerHTML = hidden ? '👁️ Show HUD' : '👁️ Hide HUD';
+    }
+
+    function setCameraAngle(mode, el) {
+      state.cameraMode = mode;
+      document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      const labels = {
+        portrait: 'STUDIO PORTRAIT • 60 FPS',
+        closeup: 'CLOSE-UP PORTRAIT • 60 FPS',
+        wide: 'WIDE STAGE PANORAMA • 60 FPS',
+        dramatic: 'HERO LOW-ANGLE • 60 FPS'
+      };
+      document.getElementById('hudCamSub').innerText = labels[mode];
+      triggerActionPulse();
+    }
+
+    function updateAtmosphere() {
+      state.sunsetMix = document.getElementById('lightSlider').value / 100;
+      const w = document.getElementById('windSlider').value;
+      state.windStrength = w / 100;
+      document.getElementById('windVal').innerText = `${w}%`;
+      document.getElementById('hudSceneTitle').innerText =
+        state.sunsetMix > 0.55 ? 'CREATOR STUDIO • TWILIGHT' : 'CREATOR STUDIO • GOLDEN DUSK';
+    }
+
+    function toggleGreenScreen() {
+      state.greenScreen = !state.greenScreen;
+      document.getElementById('btnGreenScreen').classList.toggle('active', state.greenScreen);
+    }
+
+    function cycleProp() {
+      state.propIdx = (state.propIdx + 1) % propList.length;
+      state.prop = propList[state.propIdx];
+      const btn = document.getElementById('btnPropCycle');
+      btn.innerText = propLabels[state.prop];
+      btn.classList.toggle('active', state.prop !== 'none');
+      triggerActionPulse();
+    }
+
+    // Teleprompter
     let scrollInterval = null;
     function toggleScriptPanel() { document.getElementById('scriptPanel').classList.toggle('open'); }
     function toggleScroll() {
@@ -460,60 +668,39 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
     }
 
     function triggerActionPulse() {
-      state.hairLagY.v -= 135;
-      state.clothSway.v += (Math.random() > 0.5 ? 1 : -1) * 1.5;
+      state.hairLagY.v -= 130;
+      state.clothSway.v += (Math.random() > 0.5 ? 1 : -1) * 1.4;
     }
 
     function toggleOutfit() {
       state.outfit = state.outfit === 'vyro' ? 'goat' : 'vyro';
       const btn = document.getElementById('btnOutfit');
       btn.innerText = state.outfit === 'vyro' ? '👕 VYRO 18' : '👕 GOAT Red';
-      btn.style.background = state.outfit === 'vyro' ? '#2563eb' : '#dc2626';
       triggerActionPulse();
     }
-    function toggleAutoCam() {
-      state.autoCam = !state.autoCam;
-      const btn = document.getElementById('btnCamZoom');
-      btn.innerText = state.autoCam ? '🎥 Cam: AUTO' : '🎥 Cam: LOCK';
-      btn.classList.toggle('active', state.autoCam);
-    }
-    function setBg(idx, el) {
-      state.bg = idx;
-      document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
-      el.classList.add('active');
-    }
-    function toggleManualTalk() {
-      state.manualTalk = !state.manualTalk;
-      document.getElementById('btnTalk').classList.toggle('green', state.manualTalk);
-    }
+
     function setGesture(g, el) {
       state.gesture = g;
       document.querySelectorAll('[data-g]').forEach(b => b.classList.remove('active'));
       el.classList.add('active');
       triggerActionPulse();
     }
+
     function setEmote(e, el) {
       state.emote = e;
       document.querySelectorAll('[data-e]').forEach(b => b.classList.remove('active'));
       el.classList.add('active');
       triggerActionPulse();
     }
-    function setProp(p, el) {
-      state.prop = p;
-      document.querySelectorAll('[data-p]').forEach(b => b.classList.remove('active'));
-      el.classList.add('active');
-      triggerActionPulse();
-    }
 
-    // Web Audio API + Media Upload
+    // Audio / Video Upload Lip-Sync
     const mediaEl = document.getElementById('hiddenMedia');
     let audioCtx = null, analyser = null, dataArray = null, mediaSource = null, destNode = null;
 
     function handleMediaUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
-      const url = URL.createObjectURL(file);
-      mediaEl.src = url;
+      mediaEl.src = URL.createObjectURL(file);
       mediaEl.load();
 
       try {
@@ -529,9 +716,7 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
           analyser.connect(audioCtx.destination);
           mediaSource.connect(destNode);
         }
-      } catch (err) {
-        console.warn('WebAudio fallback active', err);
-      }
+      } catch (err) {}
       playMedia();
     }
 
@@ -541,12 +726,12 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       mediaEl.play();
       state.isPlayingMedia = true;
       document.getElementById('btnPlayMedia').innerText = '⏸ Pause';
-      document.getElementById('btnPlayMedia').style.background = '#16a34a';
     }
 
     function toggleMediaPlay() {
       if (!mediaEl.src) {
-        alert('Pehle "Audio/Vid" par tap karke apni audio ya screen-recorded video chunein!');
+        state.manualTalk = !state.manualTalk;
+        document.getElementById('btnPlayMedia').innerText = state.manualTalk ? '⏸ Demo' : '▶ Play';
         return;
       }
       if (mediaEl.paused) {
@@ -555,7 +740,6 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
         mediaEl.pause();
         state.isPlayingMedia = false;
         document.getElementById('btnPlayMedia').innerText = '▶ Play';
-        document.getElementById('btnPlayMedia').style.background = '#334155';
       }
     }
 
@@ -563,24 +747,10 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       state.isPlayingMedia = false;
       state.audioLevel = 0;
       document.getElementById('btnPlayMedia').innerText = '▶ Play';
-      document.getElementById('btnPlayMedia').style.background = '#334155';
     };
 
-    function enterFullScreen() {
-      document.body.classList.add('fullscreen-clean');
-      const hint = document.getElementById('fsHint');
-      hint.classList.add('visible');
-      setTimeout(() => hint.classList.remove('visible'), 2600);
-      if (mediaEl.src && mediaEl.paused) playMedia();
-    }
-    function handleStageClick() {
-      if (document.body.classList.contains('fullscreen-clean')) {
-        document.body.classList.remove('fullscreen-clean');
-      }
-    }
-
+    // Direct Video Recording
     let mediaRecorder = null, recordedChunks = [], recInterval = null, recSeconds = 0;
-
     function toggleRecord() {
       const btn = document.getElementById('btnRec');
       const badge = document.getElementById('recBadge');
@@ -588,51 +758,41 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
         mediaRecorder.stop();
         clearInterval(recInterval);
         badge.classList.remove('show');
+        btn.classList.remove('recording');
         btn.innerText = '⏺ Rec Video';
-        btn.style.background = '#dc2626';
         return;
       }
-
       try {
         const canvasStream = canvas.captureStream(60);
         const tracks = [...canvasStream.getVideoTracks()];
-        if (destNode && destNode.stream) {
-          tracks.push(...destNode.stream.getAudioTracks());
-        }
+        if (destNode && destNode.stream) tracks.push(...destNode.stream.getAudioTracks());
         const combinedStream = new MediaStream(tracks);
-        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-          ? 'video/webm;codecs=vp9'
-          : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
-
-        mediaRecorder = mimeType ? new MediaRecorder(combinedStream, { mimeType }) : new MediaRecorder(combinedStream);
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+        mediaRecorder = new MediaRecorder(combinedStream, { mimeType });
         recordedChunks = [];
         mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
         mediaRecorder.onstop = () => {
-          const blob = new Blob(recordedChunks, { type: mimeType || 'video/webm' });
+          const blob = new Blob(recordedChunks, { type: mimeType });
           const url = URL.createObjectURL(blob);
-          const vid = document.getElementById('previewVideo');
-          const link = document.getElementById('downloadLink');
-          vid.src = url;
-          link.href = url;
+          document.getElementById('previewVideo').src = url;
+          document.getElementById('downloadLink').href = url;
           document.getElementById('exportModal').classList.add('open');
         };
-
         mediaRecorder.start();
         recSeconds = 0;
         document.getElementById('recTimer').innerText = 'REC 00:00';
         badge.classList.add('show');
-        btn.innerText = '⏹ Stop & Save';
-        btn.style.background = '#16a34a';
+        btn.classList.add('recording');
+        btn.innerText = '⏹ Stop';
         recInterval = setInterval(() => {
           recSeconds++;
           const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
           const s = String(recSeconds % 60).padStart(2, '0');
           document.getElementById('recTimer').innerText = `REC ${m}:${s}`;
         }, 1000);
-
         if (mediaEl.src && mediaEl.paused) playMedia();
       } catch (err) {
-        alert('Direct recording is browser mein block hai—kripya "Clean FS" button daba kar phone ka Screen Recorder use karein!');
+        alert('Is browser preview mein direct download block hai—upar "Hide HUD" dabakar phone ka Screen Recorder use karein!');
       }
     }
 
@@ -642,55 +802,109 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
     }
 
     // =========================================================================
-    // KURZGESAGT-STYLE VECTOR ILLUSTRATION + GOLDEN RIM LIGHT + SKELETAL IK
+    // CINEMA-GRADE 3D DEPTH BACKGROUND + VOLUMETRIC VECTOR CHARACTER ENGINE
     // =========================================================================
 
-    function drawBackground(t) {
-      if (state.bg === 0) {
-        // Deep Matte Slate + Top-Right Warm Golden Sunburst Rim Light
-        ctx.fillStyle = '#141926';
-        ctx.fillRect(0, 0, 720, 1280);
-
-        const pulse = 540 + state.audioLevel * 75 + Math.sin(t * 2) * 16;
-        const sunGrad = ctx.createRadialGradient(540, 320, 20, 520, 360, pulse);
-        sunGrad.addColorStop(0, 'rgba(251, 191, 36, 0.34)');
-        sunGrad.addColorStop(0.42, 'rgba(217, 119, 6, 0.14)');
-        sunGrad.addColorStop(1, 'rgba(20, 25, 38, 0)');
-        ctx.fillStyle = sunGrad;
-        ctx.fillRect(0, 0, 720, 1280);
-
-        // Subtle Geometric Vector Rings in Background
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.06)';
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(360, 580, 270 + Math.sin(t * 1.5) * 6, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(360, 580, 370 - Math.sin(t * 1.5) * 6, 0, Math.PI * 2); ctx.stroke();
-      } else if (state.bg === 1) {
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(0, 0, 720, 1280);
-        const rg = ctx.createRadialGradient(520, 340, 20, 480, 400, 540);
-        rg.addColorStop(0, 'rgba(56, 189, 248, 0.32)');
-        rg.addColorStop(0.5, 'rgba(99, 102, 241, 0.12)');
-        rg.addColorStop(1, 'rgba(15, 23, 42, 0)');
-        ctx.fillStyle = rg;
-        ctx.fillRect(0, 0, 720, 1280);
-      } else if (state.bg === 2) {
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(0, 0, 720, 1280);
-        ctx.fillStyle = '#fef3c7';
-        ctx.beginPath(); ctx.arc(360, 580, 310, 0, Math.PI * 2); ctx.fill();
-      } else {
+    function drawCinemaBackground(t) {
+      if (state.greenScreen) {
         ctx.fillStyle = '#00b140';
         ctx.fillRect(0, 0, 720, 1280);
         return;
       }
 
-      particles.forEach(p => {
-        const py = (p.y - t * p.speed) % 1280;
+      const mix = state.sunsetMix; // 0 = Golden Sunset, 1 = Deep Twilight
+
+      // 1. Atmospheric Sky / Studio Backdrop Gradient (Sunset <-> Twilight)
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, 1280);
+      skyGrad.addColorStop(0, lerpColor([38, 28, 56], [11, 14, 28], mix));
+      skyGrad.addColorStop(0.42, lerpColor([118, 64, 72], [24, 28, 52], mix));
+      skyGrad.addColorStop(0.72, lerpColor([42, 32, 48], [14, 18, 32], mix));
+      skyGrad.addColorStop(1, '#090b12');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, 720, 1280);
+
+      // 2. Volumetric Sun / Rim Light Halo (Parallax with Camera)
+      const sunX = 510 - state.camX.x * 0.35;
+      const sunY = 360 + mix * 110 - state.camY.x * 0.35;
+      const sunRadius = 560 + state.audioLevel * 70 + Math.sin(t * 2) * 14;
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 15, sunX, sunY, sunRadius);
+      const glowAlpha = lerp(0.45, 0.22, mix);
+      sunGlow.addColorStop(0, `rgba(255, 214, 102, ${glowAlpha})`);
+      sunGlow.addColorStop(0.38, `rgba(234, 118, 38, ${glowAlpha * 0.45})`);
+      sunGlow.addColorStop(1, 'rgba(15, 18, 30, 0)');
+      ctx.fillStyle = sunGlow;
+      ctx.fillRect(0, 0, 720, 1280);
+
+      // 3. 3D Architectural Silhouette Depth Layer (Temple / Studio Pillars & Horizon)
+      ctx.save();
+      const paraX = -state.camX.x * 0.22;
+      const horizonY = 740 - state.camY.x * 0.15;
+
+      // Distant Mist Mountains / Water Horizon
+      ctx.fillStyle = lerpColor([58, 45, 68], [18, 22, 38], mix);
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.quadraticCurveTo(220 + paraX, horizonY - 45, 460 + paraX, horizonY - 12);
+      ctx.quadraticCurveTo(600 + paraX, horizonY - 32, 720, horizonY - 8);
+      ctx.lineTo(720, 1280);
+      ctx.lineTo(0, 1280);
+      ctx.closePath();
+      ctx.fill();
+
+      // Architectural Silhouette Pillars & Warm Lantern String Lights
+      const pillarColor = lerpColor([28, 21, 32], [11, 13, 22], mix);
+      ctx.fillStyle = pillarColor;
+      // Left Silhouette Structure
+      ctx.fillRect(28 + paraX, horizonY - 190, 95, 220);
+      ctx.beginPath();
+      ctx.moveTo(20 + paraX, horizonY - 190);
+      ctx.lineTo(75 + paraX, horizonY - 265);
+      ctx.lineTo(130 + paraX, horizonY - 190);
+      ctx.fill();
+
+      // Right Silhouette Structure
+      ctx.fillRect(585 + paraX, horizonY - 215, 110, 245);
+      ctx.beginPath();
+      ctx.moveTo(575 + paraX, horizonY - 215);
+      ctx.lineTo(640 + paraX, horizonY - 300);
+      ctx.lineTo(705 + paraX, horizonY - 215);
+      ctx.fill();
+
+      // Warm Glowing Festoon Lights across background
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(115 + paraX, horizonY - 140);
+      ctx.quadraticCurveTo(360 + paraX, horizonY - 85, 590 + paraX, horizonY - 150);
+      ctx.stroke();
+
+      for (let i = 1; i <= 9; i++) {
+        const u = i / 10;
+        const bx = lerp(115 + paraX, 590 + paraX, u);
+        const by = lerp(horizonY - 140, horizonY - 150, u) + Math.sin(u * Math.PI) * 48;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(bx, by, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+        ctx.beginPath(); ctx.arc(bx, by, 12, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      // 4. Wind-Driven Glowing Golden Motes / Floating Diyas
+      const windPush = state.windStrength * 95;
+      glowParticles.forEach(p => {
+        const py = (p.y - t * p.speed * (0.6 + state.windStrength)) % 1280;
         const finalY = py < 0 ? py + 1280 : py;
-        const px = p.x + Math.sin(t * 1.4 + p.phase) * 18;
-        ctx.fillStyle = state.bg === 2 ? 'rgba(217, 119, 6, 0.18)' : 'rgba(253, 224, 71, 0.16)';
+        const px = (p.x + t * windPush * p.z + Math.sin(t * 1.6 + p.phase) * 22) % 720;
+        const finalX = px < 0 ? px + 720 : px;
+
+        const rad = p.r * p.z;
+        const g = ctx.createRadialGradient(finalX, finalY, 0, finalX, finalY, rad * 3.5);
+        g.addColorStop(0, 'rgba(254, 240, 138, 0.9)');
+        g.addColorStop(0.4, 'rgba(251, 191, 36, 0.35)');
+        g.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(px, finalY, p.r, 0, Math.PI * 2);
+        ctx.arc(finalX, finalY, rad * 3.5, 0, Math.PI * 2);
         ctx.fill();
       });
     }
@@ -699,6 +913,7 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       state.time += dt;
       const t = state.time;
 
+      // Blinking
       state.blinkTimer -= dt;
       if (state.blinkTimer <= 0 && !state.isBlinking) {
         state.isBlinking = true;
@@ -713,6 +928,7 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
         }
       }
 
+      // Eye Saccades
       state.eyeTimer -= dt;
       if (state.eyeTimer <= 0) {
         state.eyeTargetX = (Math.random() - 0.5) * 8;
@@ -720,22 +936,29 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
         state.eyeTimer = 1.2 + Math.random() * 2.0;
       }
 
-      let tZoom = 1.0, tCamY = 0;
-      if (state.autoCam) {
-        if (state.emote === 'excited' || state.emote === 'mindblown' || state.emote === 'fire') {
-          tZoom = 1.10; tCamY = -34;
-        } else if (state.gesture === 'point' || state.gesture === 'thumbs' || state.emote === 'wink') {
-          tZoom = 1.06; tCamY = -18;
-        } else if (state.audioLevel > 0.25) {
-          tZoom = 1.03; tCamY = -10;
-        }
+      // Camera Shot Transitions (Studio Portrait, Close-Up, Wide Stage, Hero Angle)
+      let tZoom = 1.0, tCamX = 0, tCamY = 0;
+      if (state.cameraMode === 'closeup') {
+        tZoom = 1.26; tCamX = 0; tCamY = 145;
+      } else if (state.cameraMode === 'wide') {
+        tZoom = 0.86; tCamX = 0; tCamY = -55;
+      } else if (state.cameraMode === 'dramatic') {
+        tZoom = 1.12; tCamX = -18; tCamY = 45;
+      } else {
+        // Portrait + subtle audio punch-in
+        tZoom = 1.0 + state.audioLevel * 0.03;
+        tCamY = state.audioLevel * 12;
       }
       state.camZoom.target = tZoom;
+      state.camX.target = tCamX;
       state.camY.target = tCamY;
       state.camZoom.step(dt);
+      state.camX.step(dt);
       state.camY.step(dt);
 
+      // Breathing, Weight Shift & Wind Secondary Sway
       const breathCycle = Math.sin(t * 2.3);
+      const windGust = Math.sin(t * 2.1) * state.windStrength * 14;
       const weightShift = Math.sin(t * 0.95) * 10 + Math.sin(t * 1.9) * 3;
       const talkEnergy = clamp(state.audioLevel * 1.5, 0, 1);
 
@@ -743,7 +966,7 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       state.spineTilt.target = weightShift * 0.002 + Math.sin(t * 1.2) * 0.015;
 
       let tHeadTilt = Math.sin(t * 1.15) * 0.03 - weightShift * 0.0018;
-      let tBrowH = 0, tBrowIn = 0, tEyeL = 1, tEyeR = 1, tEyeScale = 1, tSmile = 0.75, tMouthO = 0;
+      let tBrowH = 0, tBrowIn = 0, tEyeL = 1, tEyeR = 1, tEyeScale = 1, tSmile = 0.78, tMouthO = 0;
       let lookX = state.eyeTargetX * 0.45;
       let lookY = state.eyeTargetY * 0.45;
 
@@ -804,7 +1027,7 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       state.eyeCurrentX = damp(state.eyeCurrentX || 0, lookX, 14, dt);
       state.eyeCurrentY = damp(state.eyeCurrentY || 0, lookY, 14, dt);
 
-      // 5. Skeletal Hierarchy (Bottom-Aligned Framing like Screenshot)
+      // Skeletal Positions
       const hipX = 360 + state.hipSwayX.x;
       const hipY = 1275;
       const spineLen = 370 - breathCycle * 5;
@@ -832,7 +1055,7 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
         y: chestY - Math.sin(perpAngle) * shoulderSpan + 24
       };
 
-      // 6. IK Wrist Targets
+      // IK Wrist Targets
       let tLW = { x: leftShoulder.x + 28, y: leftShoulder.y + 245 + breathCycle * 4 };
       let tRW = { x: rightShoulder.x - 28, y: rightShoulder.y + 245 + breathCycle * 4 };
       let tLRot = 0.25, tRRot = -0.25;
@@ -858,9 +1081,6 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
         tRW = { x: rightShoulder.x - 90 - beat * 18, y: rightShoulder.y + 92 - beat2 * 16 };
         tLRot = 0.15 + beat * 0.2;
         tRRot = -0.15 - beat * 0.2;
-      } else if (state.gesture === 'stop') {
-        tLW = { x: leftShoulder.x + 78, y: leftShoulder.y - 18 + Math.sin(t * 3.8) * 9 };
-        tLRot = -0.2;
       } else if (state.gesture === 'thumbs') {
         tLW = { x: leftShoulder.x + 75, y: leftShoulder.y + 42 + Math.sin(t * 5) * 11 };
         tLRot = 0.05;
@@ -889,9 +1109,10 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       const leftArmIK = solveArmIK(leftShoulder, { x: state.leftWristIK.x, y: state.leftWristIK.y }, 134, 130, -1);
       const rightArmIK = solveArmIK(rightShoulder, { x: state.rightWristIK.x, y: state.rightWristIK.y }, 134, 130, 1);
 
-      state.hairLagX.target = -state.headTilt.x * 46 - state.hipSwayX.v * 0.08;
+      // Hair & Cloth react to Wind Slider + Head Velocity
+      state.hairLagX.target = -state.headTilt.x * 46 - state.hipSwayX.v * 0.08 + windGust;
       state.hairLagY.target = -state.headNod.x * 42 + state.audioLevel * 6.5 + breathCycle * 2.5;
-      state.clothSway.target = -state.hipSwayX.v * 0.06 - state.spineTilt.x * 35;
+      state.clothSway.target = -state.hipSwayX.v * 0.06 - state.spineTilt.x * 35 + windGust * 0.6;
 
       state.hairLagX.step(dt);
       state.hairLagY.step(dt);
@@ -909,7 +1130,7 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       };
     }
 
-    function drawVectorLimb(p1, p2, r1, r2, baseColor, shadowColor, rimColor, hasRightRim = false) {
+    function drawVolumetricLimb(p1, p2, r1, r2, gradColors, rimColor, hasRightRim = false) {
       const dx = p2.x - p1.x;
       const dy = p2.y - p1.y;
       const len = Math.hypot(dx, dy) || 1;
@@ -919,19 +1140,18 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       ctx.translate(p1.x, p1.y);
       ctx.rotate(ang);
 
-      ctx.fillStyle = baseColor;
+      const g = ctx.createLinearGradient(0, -r1, 0, r1);
+      g.addColorStop(0, gradColors[0]);
+      g.addColorStop(0.55, gradColors[1]);
+      g.addColorStop(1, gradColors[2]);
+
+      ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(0, 0, r1, Math.PI * 0.5, Math.PI * 1.5);
       ctx.lineTo(len, -r2);
       ctx.arc(len, 0, r2, -Math.PI * 0.5, Math.PI * 0.5);
       ctx.closePath();
       ctx.fill();
-
-      ctx.save();
-      ctx.clip();
-      ctx.fillStyle = shadowColor;
-      ctx.fillRect(-r1, 4, len + r1 + r2, r1);
-      ctx.restore();
 
       if (hasRightRim) {
         ctx.strokeStyle = rimColor;
@@ -946,23 +1166,22 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       ctx.restore();
     }
 
-    function drawVectorHand(wrist, angle, isLeft, palette) {
+    function drawHand(wrist, angle, isLeft, palette) {
       ctx.save();
       ctx.translate(wrist.x, wrist.y);
       ctx.rotate(angle);
 
-      ctx.fillStyle = palette.skin;
+      const g = ctx.createRadialGradient(-4, -4, 4, 0, 0, 26);
+      g.addColorStop(0, palette.skinLight);
+      g.addColorStop(0.65, palette.skin);
+      g.addColorStop(1, palette.skinShadow);
+
+      ctx.fillStyle = g;
       ctx.beginPath();
       ctx.roundRect(-19, -17, 38, 40, 18);
       ctx.fill();
 
-      ctx.fillStyle = palette.skinShadow;
-      ctx.beginPath();
-      ctx.roundRect(-19, 6, 38, 17, 12);
-      ctx.fill();
-
       const dir = isLeft ? -1 : 1;
-      ctx.fillStyle = palette.skin;
       if (state.gesture === 'point' && !isLeft) {
         ctx.beginPath(); ctx.roundRect(-36, -11, 30, 11, 5.5); ctx.fill();
         ctx.fillStyle = palette.skinShadow;
@@ -971,10 +1190,6 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
         ctx.beginPath(); ctx.roundRect(-23, -34, 12, 26, 6); ctx.fill();
         ctx.fillStyle = palette.skinShadow;
         ctx.beginPath(); ctx.roundRect(-8, -10, 23, 27, 10); ctx.fill();
-      } else if (state.gesture === 'stop' && isLeft) {
-        for (let f = -12; f <= 12; f += 8) {
-          ctx.beginPath(); ctx.roundRect(f - 3.5, -35, 7.5, 23, 3.8); ctx.fill();
-        }
       } else {
         ctx.beginPath();
         ctx.ellipse(dir * 17, -2, 7.5, 13, dir * 0.4, 0, Math.PI * 2);
@@ -995,7 +1210,7 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
     function drawArmChain(ik, wristRot, isLeft, palette) {
       const { shoulder, elbow, wrist, forearmAngle } = ik;
 
-      drawVectorLimb(shoulder, elbow, 34, 26, palette.shirtMain, palette.shirtDark, palette.rimGold, isLeft);
+      drawVolumetricLimb(shoulder, elbow, 34, 26, [palette.shirtLight, palette.shirtMain, palette.shirtDark], palette.rimGold, isLeft);
 
       const cuffPos = { x: lerp(shoulder.x, elbow.x, 0.78), y: lerp(shoulder.y, elbow.y, 0.78) };
       ctx.save();
@@ -1005,7 +1220,7 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       ctx.beginPath(); ctx.roundRect(-6, -27, 12, 54, 5); ctx.fill();
       ctx.restore();
 
-      drawVectorLimb(elbow, wrist, 22, 17, palette.skin, palette.skinShadow, palette.rimGold, isLeft);
+      drawVolumetricLimb(elbow, wrist, 22, 17, [palette.skinLight, palette.skin, palette.skinShadow], palette.rimGold, isLeft);
 
       const accPos = { x: lerp(elbow.x, wrist.x, 0.84), y: lerp(elbow.y, wrist.y, 0.84) };
       ctx.save();
@@ -1027,20 +1242,23 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       }
       ctx.restore();
 
-      drawVectorHand(wrist, forearmAngle + wristRot, isLeft, palette);
+      drawHand(wrist, forearmAngle + wristRot, isLeft, palette);
     }
 
     function drawCharacter(t) {
       const { hip, chest, neckTop, head, spineAngle, breathCycle, leftArmIK, rightArmIK } = state.rig;
+      const rimAlpha = lerp(0.95, 0.45, state.sunsetMix);
 
       const palette = {
+        skinLight: '#ffe5d4',
         skin: '#f8cfb4',
-        skinShadow: '#e2ab8a',
-        hair: '#1e1b2e',
-        hairHighlight: '#363152',
-        rimGold: '#fbbf24',
-        shirtMain: state.outfit === 'vyro' ? '#6b4226' : '#dc2626',
-        shirtDark: state.outfit === 'vyro' ? '#4a2c18' : '#991b1b'
+        skinShadow: '#d69774',
+        hair: '#181626',
+        hairHighlight: '#322d4d',
+        rimGold: `rgba(251, 191, 36, ${rimAlpha})`,
+        shirtLight: state.outfit === 'vyro' ? '#855332' : '#ef4444',
+        shirtMain: state.outfit === 'vyro' ? '#633c22' : '#dc2626',
+        shirtDark: state.outfit === 'vyro' ? '#3d2312' : '#991b1b'
       };
 
       // 1. Back Hair Silhouette
@@ -1053,13 +1271,18 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       ctx.fill();
       ctx.restore();
 
-      // 2. Crisp Vector Torso (T-Shirt flush to bottom frame)
+      // 2. Volumetric Torso Mesh
       ctx.save();
       const torsoLean = spineAngle + Math.PI * 0.5;
       const sway = state.clothSway.x;
       const breathExpand = breathCycle * 4;
 
-      ctx.fillStyle = palette.shirtMain;
+      const torsoGrad = ctx.createLinearGradient(chest.x - 165, chest.y, chest.x + 165, hip.y);
+      torsoGrad.addColorStop(0, palette.shirtDark);
+      torsoGrad.addColorStop(0.55, palette.shirtMain);
+      torsoGrad.addColorStop(1, palette.shirtLight);
+
+      ctx.fillStyle = torsoGrad;
       ctx.beginPath();
       ctx.moveTo(hip.x - 185 + sway * 0.4, 1310);
       ctx.quadraticCurveTo(hip.x - 160 + sway, (hip.y + chest.y) * 0.5, chest.x - 160 - breathExpand, chest.y + 12);
@@ -1068,20 +1291,7 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       ctx.closePath();
       ctx.fill();
 
-      // Left-side Vector Shadow Block on Torso
-      ctx.save();
-      ctx.clip();
-      ctx.fillStyle = palette.shirtDark;
-      ctx.beginPath();
-      ctx.moveTo(hip.x - 190, 1310);
-      ctx.lineTo(chest.x - 170, chest.y);
-      ctx.lineTo(chest.x - 65, chest.y);
-      ctx.quadraticCurveTo(hip.x - 88 + sway, (hip.y + chest.y) * 0.5, hip.x - 78, 1310);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      // Golden Sun Rim Light on Right Shoulder & Torso Edge
+      // Golden Sun Rim Light on Right Shoulder & Torso
       ctx.strokeStyle = palette.rimGold;
       ctx.lineWidth = 5;
       ctx.lineCap = 'round';
@@ -1097,7 +1307,7 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       ctx.ellipse(chest.x, chest.y + 8, 74, 35, torsoLean, 0, Math.PI);
       ctx.fill();
 
-      // Crisp Vector Shirt Typography (VYRO 18 / GOAT 07)
+      // Shirt Typography (VYRO 18 / GOAT 07)
       ctx.save();
       ctx.translate(chest.x + sway * 0.45, chest.y + 175);
       ctx.rotate(torsoLean);
@@ -1111,10 +1321,10 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       ctx.restore();
       ctx.restore();
 
-      // 3. Vector Neck + Geometric Chin Shadow + Silver Chain
-      drawVectorLimb(chest, neckTop, 42, 38, palette.skin, palette.skinShadow, palette.rimGold, true);
+      // 3. Neck + Chin Shadow + Silver Chain
+      drawVolumetricLimb(chest, neckTop, 42, 38, [palette.skinLight, palette.skin, palette.skinShadow], palette.rimGold, true);
 
-      ctx.fillStyle = palette.skinShadow;
+      ctx.fillStyle = 'rgba(120, 53, 15, 0.28)';
       ctx.beginPath();
       ctx.ellipse(neckTop.x, neckTop.y + 10, 44, 18, state.headTilt.x, 0, Math.PI * 2);
       ctx.fill();
@@ -1133,7 +1343,7 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       drawArmChain(leftArmIK, state.leftWristRot.x, true, palette);
       drawArmChain(rightArmIK, state.rightWristRot.x, false, palette);
 
-      // 5. Head Assembly (Clean-Shaven Fair-Peach Flat Vector Style)
+      // 5. Head Assembly (Clean-Shaven Fair-Peach Face)
       ctx.save();
       ctx.translate(head.x, head.y);
       ctx.rotate(state.headTilt.x + state.headNod.x);
@@ -1147,8 +1357,13 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.arc(122, 12, 18, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
 
-      // Face Silhouette
-      ctx.fillStyle = palette.skin;
+      // Face Silhouette with 3D Warm Lighting
+      const faceGrad = ctx.createRadialGradient(35, -35, 18, 0, 5, 175);
+      faceGrad.addColorStop(0, palette.skinLight);
+      faceGrad.addColorStop(0.65, palette.skin);
+      faceGrad.addColorStop(1, palette.skinShadow);
+
+      ctx.fillStyle = faceGrad;
       ctx.beginPath();
       ctx.moveTo(-120, -45);
       ctx.quadraticCurveTo(-122, 95, 0, 148);
@@ -1156,19 +1371,6 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       ctx.quadraticCurveTo(120, -155, 0, -155);
       ctx.quadraticCurveTo(-120, -155, -120, -45);
       ctx.fill();
-
-      // Left-side Vector Face Shadow Strip
-      ctx.save();
-      ctx.clip();
-      ctx.fillStyle = 'rgba(217, 155, 122, 0.35)';
-      ctx.beginPath();
-      ctx.moveTo(-125, -160);
-      ctx.lineTo(-65, -160);
-      ctx.quadraticCurveTo(-82, 85, 0, 150);
-      ctx.lineTo(-125, 150);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
 
       // Golden Sun Rim Light on Right Cheek & Jaw
       ctx.strokeStyle = palette.rimGold;
@@ -1179,8 +1381,8 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       ctx.quadraticCurveTo(114, 92, 12, 144);
       ctx.stroke();
 
-      // Rosy Cheeks
-      ctx.fillStyle = 'rgba(244, 114, 182, 0.28)';
+      // Soft Cheek Blush
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.25)';
       ctx.beginPath(); ctx.ellipse(-70, 38, 22, 12, 0, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(70, 38, 22, 12, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -1212,7 +1414,7 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       ctx.stroke();
       ctx.restore();
 
-      // Expressive Thick Vector Eyebrows
+      // Expressive Eyebrows
       ctx.strokeStyle = palette.hair;
       ctx.lineWidth = 9;
       ctx.lineCap = 'round';
@@ -1228,10 +1430,10 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       ctx.quadraticCurveTo(50, -60 + bh, 76, -48 + bh);
       ctx.stroke();
 
-      // Big Expressive Kurzgesagt Vector Eyes
+      // Expressive Vector Eyes
       drawVectorEyes();
 
-      // Clean Vector Nose
+      // Nose
       ctx.strokeStyle = palette.skinShadow;
       ctx.lineWidth = 5.5;
       ctx.lineCap = 'round';
@@ -1241,7 +1443,7 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
       ctx.lineTo(5, 25);
       ctx.stroke();
 
-      // Crisp Vector Lip-Sync Mouth
+      // Lip-Sync Mouth
       drawVectorMouth();
 
       // Emote Head FX
@@ -1260,7 +1462,7 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
         const ry = 21 * sc;
 
         if (openRatio <= 0.08) {
-          ctx.strokeStyle = '#1e1b2e';
+          ctx.strokeStyle = '#181626';
           ctx.lineWidth = 6.5;
           ctx.lineCap = 'round';
           ctx.beginPath();
@@ -1392,9 +1594,9 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
 
       if (state.prop === 'notebook') {
         ctx.save();
-        ctx.translate(150, 750 + floatY);
+        ctx.translate(150, 740 + floatY);
         ctx.rotate(-0.12);
-        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
         ctx.beginPath(); ctx.roundRect(-50, -62, 112, 142, 16); ctx.fill();
         ctx.fillStyle = '#fbbf24';
         ctx.beginPath(); ctx.roundRect(-56, -70, 112, 140, 16); ctx.fill();
@@ -1412,46 +1614,39 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
         ctx.restore();
       } else if (state.prop === 'mic') {
         ctx.save();
-        ctx.translate(360, 1175 + breathCycle * 2.5);
+        ctx.translate(360, 1020 + breathCycle * 2.5);
         ctx.fillStyle = '#1e293b';
-        ctx.fillRect(-10, 0, 20, 125);
+        ctx.fillRect(-10, 0, 20, 260);
         ctx.fillStyle = '#475569';
         ctx.beginPath(); ctx.roundRect(-30, -68, 60, 78, 30); ctx.fill();
         ctx.strokeStyle = '#fbbf24';
         ctx.lineWidth = 3.5;
         ctx.beginPath(); ctx.moveTo(-28, -30); ctx.lineTo(28, -30); ctx.stroke();
         ctx.restore();
-      } else if (state.prop === 'hearts') {
-        ctx.font = '46px sans-serif';
-        ctx.fillText('❤️', 105, 430 + floatY);
-        ctx.fillText('💖', 545, 480 - floatY);
-        ctx.font = '32px sans-serif';
-        ctx.fillText('✨', 525, 350 + floatY);
+      } else if (state.prop === 'lanterns') {
+        // Glowing Floating Diyas / Lanterns in Foreground
+        [135, 585].forEach((lx, idx) => {
+          const ly = 680 + Math.sin(t * 2.4 + idx * 2) * 14;
+          const g = ctx.createRadialGradient(lx, ly, 4, lx, ly, 58);
+          g.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+          g.addColorStop(0.4, 'rgba(251, 191, 36, 0.35)');
+          g.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(lx, ly, 58, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(lx, ly, 8, 0, Math.PI * 2); ctx.fill();
+        });
       } else if (state.prop === 'banner') {
         ctx.save();
-        ctx.translate(360, 155 + Math.sin(t * 2.5) * 4);
-        ctx.fillStyle = 'rgba(18, 23, 38, 0.94)';
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.roundRect(-310, -42, 620, 84, 20); ctx.fill(); ctx.stroke();
+        ctx.translate(360, 210 + Math.sin(t * 2.5) * 4);
+        ctx.fillStyle = 'rgba(16, 18, 26, 0.86)';
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-310, -40, 620, 80, 18); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#ffffff';
-        ctx.font = '800 28px system-ui, sans-serif';
+        ctx.font = '800 26px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(state.hookText, 0, 10);
-        ctx.restore();
-      } else if (state.prop === 'eq') {
-        ctx.save();
-        ctx.translate(360, 1215);
-        const barW = 14, gap = 8;
-        const totalW = state.freqBands.length * (barW + gap);
-        for (let i = 0; i < state.freqBands.length; i++) {
-          const val = Math.max(8, state.freqBands[i] * 75);
-          const x = -totalW / 2 + i * (barW + gap);
-          ctx.fillStyle = i % 2 === 0 ? '#fbbf24' : '#38bdf8';
-          ctx.beginPath();
-          ctx.roundRect(x, -val / 2, barW, val, 7);
-          ctx.fill();
-        }
+        ctx.fillText(state.hookText, 0, 9);
         ctx.restore();
       }
     }
@@ -1479,39 +1674,28 @@ Bas 10 minute is rule ko follow karo—aapka focus double ho jayega!`;
           state.audioLevel = lowAvg > 14 ? clamp((lowAvg - 14) / 105, 0, 1) : 0;
           state.midFreqLevel = midAvg > 12 ? clamp((midAvg - 12) / 95, 0, 1) : 0;
           state.highFreqLevel = highAvg > 10 ? clamp((highAvg - 10) / 85, 0, 1) : 0;
-
-          for (let b = 0; b < 16; b++) {
-            state.freqBands[b] = damp(state.freqBands[b], dataArray[b * 2] / 255, 18, dt);
-          }
         } else {
           state.audioLevel = Math.abs(Math.sin(t * 14)) * 0.78;
           state.midFreqLevel = Math.abs(Math.sin(t * 11 + 1)) * 0.55;
           state.highFreqLevel = Math.abs(Math.cos(t * 9)) * 0.5;
-          for (let b = 0; b < 16; b++) {
-            state.freqBands[b] = Math.abs(Math.sin(t * 10 + b * 0.6)) * 0.7;
-          }
         }
       } else if (state.manualTalk) {
         state.audioLevel = Math.abs(Math.sin(t * 13)) * 0.72;
         state.midFreqLevel = Math.abs(Math.sin(t * 9 + 0.8)) * 0.5;
         state.highFreqLevel = Math.abs(Math.cos(t * 8)) * 0.45;
-        for (let b = 0; b < 16; b++) {
-          state.freqBands[b] = Math.abs(Math.sin(t * 9 + b * 0.5)) * 0.65;
-        }
       } else {
         state.audioLevel = damp(state.audioLevel, 0, 16, dt);
         state.midFreqLevel = damp(state.midFreqLevel, 0, 16, dt);
         state.highFreqLevel = damp(state.highFreqLevel, 0, 16, dt);
-        for (let b = 0; b < 16; b++) state.freqBands[b] = damp(state.freqBands[b], 0, 14, dt);
       }
 
       updateRigAndPhysics(dt);
 
       ctx.clearRect(0, 0, 720, 1280);
-      drawBackground(t);
+      drawCinemaBackground(t);
 
       ctx.save();
-      ctx.translate(360, 640 + state.camY.x);
+      ctx.translate(360 + state.camX.x, 640 + state.camY.x);
       ctx.scale(state.camZoom.x, state.camZoom.x);
       ctx.translate(-360, -640);
       drawCharacter(t);
