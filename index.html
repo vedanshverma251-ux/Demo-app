@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#060911" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="2D Creator Studio" />
+  <meta name="apple-mobile-web-app-title" content="2D Studio Pro v3" />
   <title>2D Creator Studio Pro</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
@@ -14,7 +14,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      background: #090d16;
+      background: #050810;
       color: #f8fafc;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       height: 100dvh;
@@ -28,7 +28,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 6px 8px;
-      background: #111827;
+      background: #0f172a;
       border-bottom: 1px solid #1e293b;
       gap: 4px;
       flex-shrink: 0;
@@ -46,17 +46,18 @@
       align-items: center;
       gap: 3px;
       white-space: nowrap;
+      transition: transform 0.1s, background 0.15s;
     }
-    .btn-xs:active { transform: scale(0.96); }
-    .btn-xs.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
-    .btn-xs.green { background: #16a34a; border-color: #22c55e; color: #fff; }
-    .btn-xs.red { background: #dc2626; border-color: #ef4444; color: #fff; }
-    .bg-dots { display: flex; gap: 4px; align-items: center; }
+    .btn-xs:active { transform: scale(0.95); }
+    .btn-xs.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+    .btn-xs.green { background: #16a34a; border-color: #4ade80; color: #fff; }
+    .bg-dots { display: flex; gap: 5px; align-items: center; }
     .dot {
       width: 16px; height: 16px; border-radius: 50%;
       border: 1.5px solid #475569; cursor: pointer;
     }
-    .dot.active { border-color: #38bdf8; transform: scale(1.15); }
+    .dot.active { border-color: #38bdf8; transform: scale(1.18); box-shadow: 0 0 8px rgba(56,189,248,0.65); }
+
     .script-panel {
       background: #1e293b;
       border-bottom: 1px solid #334155;
@@ -79,6 +80,7 @@
       border: 1px solid #334155;
     }
     .script-controls { display: flex; gap: 5px; justify-content: space-between; align-items: center; }
+
     .stage-wrap {
       flex: 1;
       display: flex;
@@ -87,15 +89,15 @@
       padding: 6px;
       min-height: 0;
       position: relative;
-      background: #05080f;
+      background: #03060c;
     }
     canvas {
       height: 100%;
       max-width: 100%;
       aspect-ratio: 9 / 16;
-      border-radius: 12px;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.65);
-      background: #111827;
+      border-radius: 14px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.8);
+      background: #0f172a;
       display: block;
     }
     .rec-badge {
@@ -103,7 +105,7 @@
       top: 14px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(220, 38, 38, 0.92);
+      background: rgba(220, 38, 38, 0.94);
       color: #fff;
       font-size: 11px;
       font-weight: 700;
@@ -117,8 +119,9 @@
     .rec-badge.show { display: flex; }
     .rec-dot { width: 7px; height: 7px; background: #fff; border-radius: 50%; animation: blink 1s infinite; }
     @keyframes blink { 50% { opacity: 0.2; } }
+
     .dock {
-      background: #111827;
+      background: #0f172a;
       border-top: 1px solid #1e293b;
       padding: 6px 8px 8px;
       display: flex;
@@ -144,7 +147,7 @@
     }
     .action-bar {
       display: grid;
-      grid-template-columns: 1.3fr 0.8fr 1.2fr 0.9fr;
+      grid-template-columns: 1.3fr 0.75fr 1.2fr 0.9fr;
       gap: 4px;
       margin-top: 2px;
     }
@@ -161,7 +164,8 @@
       justify-content: center;
       gap: 3px;
     }
-    .action-btn:active { transform: scale(0.97); }
+    .action-btn:active { transform: scale(0.96); }
+
     body.fullscreen-clean .topbar,
     body.fullscreen-clean .script-panel,
     body.fullscreen-clean .dock,
@@ -170,13 +174,14 @@
     body.fullscreen-clean canvas { border-radius: 0; width: 100vw; height: 100dvh; object-fit: contain; }
     .fs-hint {
       position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.85); color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.88); color: #e2e8f0;
       font-size: 11px; padding: 5px 12px; border-radius: 99px;
       pointer-events: none; opacity: 0; transition: opacity 0.4s; z-index: 50;
     }
     body.fullscreen-clean .fs-hint.visible { opacity: 1; }
+
     .modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.84);
       display: none; align-items: center; justify-content: center;
       padding: 16px; z-index: 100;
     }
@@ -186,26 +191,30 @@
       width: 100%; max-width: 380px; padding: 14px;
       display: flex; flex-direction: column; gap: 10px;
     }
-    textarea {
-      width: 100%; height: 150px; background: #0f172a; color: #f8fafc;
+    textarea, input[type="text"] {
+      width: 100%; background: #0f172a; color: #f8fafc;
       border: 1px solid #334155; border-radius: 8px; padding: 8px; font-size: 12px;
     }
+    textarea { height: 140px; }
   </style>
 </head>
 <body>
 
+  <!-- Top Bar -->
   <div class="topbar">
     <button class="btn-xs active" id="btnOutfit" onclick="toggleOutfit()">👕 VYRO 18</button>
     <div class="bg-dots">
-      <div class="dot active" style="background:#111827" onclick="setBg(0, this)" title="Dark Studio"></div>
-      <div class="dot" style="background:linear-gradient(135deg,#f97316,#7c3aed)" onclick="setBg(1, this)" title="Sunset"></div>
-      <div class="dot" style="background:#e2e8f0" onclick="setBg(2, this)" title="Light"></div>
+      <div class="dot active" style="background:linear-gradient(135deg,#0f172a,#1e1b4b)" onclick="setBg(0, this)" title="Studio Pro"></div>
+      <div class="dot" style="background:linear-gradient(135deg,#f97316,#7c3aed)" onclick="setBg(1, this)" title="Sunset Glow"></div>
+      <div class="dot" style="background:#e2e8f0" onclick="setBg(2, this)" title="Clean Studio"></div>
       <div class="dot" style="background:#00b140" onclick="setBg(3, this)" title="Green Screen"></div>
     </div>
-    <button class="btn-xs" id="btnTalk" onclick="toggleManualTalk()">🗣️ Talk: OFF</button>
+    <button class="btn-xs active" id="btnCamZoom" onclick="toggleAutoCam()">🎥 Cam: AUTO</button>
+    <button class="btn-xs" id="btnTalk" onclick="toggleManualTalk()">🗣️ Talk</button>
     <button class="btn-xs" id="btnScriptToggle" onclick="toggleScriptPanel()">📜 Script</button>
   </div>
 
+  <!-- Collapsible Teleprompter -->
   <div class="script-panel" id="scriptPanel">
     <div class="script-box" id="scriptDisplay"></div>
     <div class="script-controls">
@@ -213,16 +222,18 @@
         <button class="btn-xs green" id="btnScroll" onclick="toggleScroll()">▶ Scroll</button>
         <button class="btn-xs" onclick="resetScroll()">↺ Top</button>
       </div>
-      <button class="btn-xs" onclick="openEditModal()">✏️ Edit Script</button>
+      <button class="btn-xs" onclick="openEditModal()">✏️ Edit Script & Hook</button>
     </div>
   </div>
 
+  <!-- Stage -->
   <div class="stage-wrap" id="stageWrap" onclick="handleStageClick()">
     <div class="rec-badge" id="recBadge"><div class="rec-dot"></div><span id="recTimer">REC 00:00</span></div>
     <canvas id="studioCanvas" width="720" height="1280"></canvas>
   </div>
   <div class="fs-hint" id="fsHint">Tap anywhere on screen to exit Full-Screen</div>
 
+  <!-- Compact Control Dock -->
   <div class="dock">
     <div class="row">
       <span class="row-label">Gesture</span>
@@ -230,6 +241,8 @@
       <button class="btn-xs" data-g="wave" onclick="setGesture('wave', this)">👋 Wave</button>
       <button class="btn-xs" data-g="point" onclick="setGesture('point', this)">👉 Point You</button>
       <button class="btn-xs" data-g="explain" onclick="setGesture('explain', this)">🙌 Explain</button>
+      <button class="btn-xs" data-g="stop" onclick="setGesture('stop', this)">✋ Wait</button>
+      <button class="btn-xs" data-g="thumbs" onclick="setGesture('thumbs', this)">👍 Thumbs Up</button>
     </div>
     <div class="row">
       <span class="row-label">Emote</span>
@@ -238,7 +251,7 @@
       <button class="btn-xs" data-e="thinking" onclick="setEmote('thinking', this)">🤔 Thinking</button>
       <button class="btn-xs" data-e="mindblown" onclick="setEmote('mindblown', this)">🤯 Mind-Blown</button>
       <button class="btn-xs" data-e="wink" onclick="setEmote('wink', this)">😉 Wink</button>
-      <button class="btn-xs" data-e="laugh" onclick="setEmote('laugh', this)">😄 Laugh</button>
+      <button class="btn-xs" data-e="fire" onclick="setEmote('fire', this)">🔥 Motivate</button>
     </div>
     <div class="row">
       <span class="row-label">Props</span>
@@ -246,10 +259,12 @@
       <button class="btn-xs" data-p="notebook" onclick="setProp('notebook', this)">📓 Copy-Pen</button>
       <button class="btn-xs" data-p="mic" onclick="setProp('mic', this)">🎙️ Mic</button>
       <button class="btn-xs" data-p="hearts" onclick="setProp('hearts', this)">❤️ Hearts</button>
+      <button class="btn-xs" data-p="banner" onclick="setProp('banner', this)">🏷️ Hook Card</button>
+      <button class="btn-xs" data-p="eq" onclick="setProp('eq', this)">📊 Sound Wave</button>
     </div>
     <div class="action-bar">
       <label class="action-btn" style="background:#0284c7;cursor:pointer;">
-        🎵 Upload Audio
+        🎵 Audio/Vid
         <input type="file" id="mediaInput" accept="audio/*,video/*" style="display:none" onchange="handleMediaUpload(event)" />
       </label>
       <button class="action-btn" id="btnPlayMedia" style="background:#334155;" onclick="toggleMediaPlay()">▶ Play</button>
@@ -258,24 +273,27 @@
     </div>
   </div>
 
+  <!-- Edit Script & Hook Banner Modal -->
   <div class="modal" id="editModal">
     <div class="modal-card">
-      <div style="font-weight:700;font-size:14px;">✏️ Edit Teleprompter Script</div>
+      <div style="font-weight:700;font-size:14px;">✏️ Edit Hook Card & Script</div>
+      <input type="text" id="hookInput" placeholder="Hook Banner Text (e.g. Padhai Mein Focus Kaise Badhayein?)" />
       <textarea id="scriptInput"></textarea>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button class="btn-xs" onclick="closeEditModal()">Cancel</button>
-        <button class="btn-xs green" onclick="saveScript()">Save Script</button>
+        <button class="btn-xs green" onclick="saveScript()">Save Changes</button>
       </div>
     </div>
   </div>
 
+  <!-- Video Export Preview Modal -->
   <div class="modal" id="exportModal">
     <div class="modal-card">
       <div style="font-weight:700;font-size:14px;">🎬 Clean 9:16 Video Ready!</div>
       <video id="previewVideo" controls playsinline style="width:100%;max-height:320px;border-radius:8px;background:#000;"></video>
       <div style="display:flex;gap:8px;justify-content:space-between;">
         <button class="btn-xs" onclick="closeExportModal()">Close</button>
-        <a id="downloadLink" download="avantika_2d_character.webm" class="btn-xs green" style="text-decoration:none;">⬇️ Save Video</a>
+        <a id="downloadLink" download="2d_creator_pro_v3.webm" class="btn-xs green" style="text-decoration:none;">⬇️ Save Video</a>
       </div>
     </div>
   </div>
@@ -283,21 +301,78 @@
   <video id="hiddenMedia" playsinline style="display:none;"></video>
 
   <script>
-    // Safety: roundRect support for older browsers
-    if (!CanvasRenderingContext2D.prototype.roundRect) {
-      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
-        r = Math.min(r || 0, w / 2, h / 2);
-        this.moveTo(x + r, y);
-        this.arcTo(x + w, y, x + w, y + h, r);
-        this.arcTo(x + w, y + h, x, y + h, r);
-        this.arcTo(x, y + h, x, y, r);
-        this.arcTo(x, y, x + w, y, r);
-        this.closePath();
-      };
-    }
-
     const canvas = document.getElementById('studioCanvas');
     const ctx = canvas.getContext('2d');
+
+    // Frame-rate independent damping and math utilities
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const damp = (a, b, lambda, dt) => lerp(a, b, 1 - Math.exp(-lambda * dt));
+
+    // Critically-damped spring integrator
+    class Spring1D {
+      constructor(val = 0, stiffness = 170, damping = 22) {
+        this.x = val;
+        this.v = 0;
+        this.target = val;
+        this.k = stiffness;
+        this.c = damping;
+      }
+      step(dt) {
+        const f = -this.k * (this.x - this.target) - this.c * this.v;
+        this.v += f * dt;
+        this.x += this.v * dt;
+        return this.x;
+      }
+    }
+
+    class Spring2D {
+      constructor(x = 0, y = 0, stiffness = 150, damping = 20) {
+        this.sx = new Spring1D(x, stiffness, damping);
+        this.sy = new Spring1D(y, stiffness, damping);
+      }
+      setTarget(x, y) { this.sx.target = x; this.sy.target = y; }
+      step(dt) { return { x: this.sx.step(dt), y: this.sy.step(dt) }; }
+      get x() { return this.sx.x; }
+      get y() { return this.sy.x; }
+    }
+
+    // 2-Bone Analytical Inverse Kinematics Solver
+    function solveArmIK(shoulder, target, L1, L2, bendDir) {
+      let dx = target.x - shoulder.x;
+      let dy = target.y - shoulder.y;
+      const maxReach = (L1 + L2) * 0.985;
+      const minReach = Math.abs(L1 - L2) + 8;
+      let dist = Math.hypot(dx, dy);
+
+      if (dist > maxReach) {
+        dx = (dx / dist) * maxReach;
+        dy = (dy / dist) * maxReach;
+        dist = maxReach;
+      } else if (dist < minReach) {
+        const ang = dist > 0.001 ? Math.atan2(dy, dx) : Math.PI * 0.5;
+        dx = Math.cos(ang) * minReach;
+        dy = Math.sin(ang) * minReach;
+        dist = minReach;
+      }
+
+      const cosAngle1 = clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1);
+      const angle1 = Math.acos(cosAngle1);
+      const baseAngle = Math.atan2(dy, dx);
+      const shoulderAngle = baseAngle + bendDir * angle1;
+
+      const elbow = {
+        x: shoulder.x + Math.cos(shoulderAngle) * L1,
+        y: shoulder.y + Math.sin(shoulderAngle) * L1
+      };
+      const wrist = {
+        x: shoulder.x + dx,
+        y: shoulder.y + dy
+      };
+      const forearmAngle = Math.atan2(wrist.y - elbow.y, wrist.x - elbow.x);
+
+      return { shoulder, elbow, wrist, shoulderAngle, forearmAngle };
+    }
 
     let state = {
       outfit: 'vyro',
@@ -305,12 +380,58 @@
       gesture: 'idle',
       emote: 'friendly',
       prop: 'none',
+      autoCam: true,
       manualTalk: false,
       audioLevel: 0,
+      midFreqLevel: 0,
+      highFreqLevel: 0,
+      freqBands: new Array(16).fill(0),
       isPlayingMedia: false,
-      blinkTimer: 0,
-      isBlinking: false
+      hookText: 'Padhai Mein Focus Kaise Badhayein? 🧠',
+      time: 0,
+      // Randomized blink & eye saccade state
+      blinkTimer: 2.2,
+      blinkProgress: 0,
+      isBlinking: false,
+      eyeTargetX: 0,
+      eyeTargetY: 0,
+      eyeTimer: 1.5,
+      // Springs for smooth non-snapping motion
+      camZoom: new Spring1D(1.0, 95, 18),
+      camY: new Spring1D(0, 95, 18),
+      hipSwayX: new Spring1D(0, 75, 15),
+      spineTilt: new Spring1D(0, 90, 17),
+      headTilt: new Spring1D(0, 120, 18),
+      headNod: new Spring1D(0, 160, 20),
+      // Facial Expression Morph Springs
+      browHeight: new Spring1D(0, 140, 19),
+      browInner: new Spring1D(0, 140, 19),
+      eyeOpenL: new Spring1D(1, 210, 22),
+      eyeOpenR: new Spring1D(1, 210, 22),
+      eyeScale: new Spring1D(1, 150, 20),
+      mouthSmile: new Spring1D(0.65, 140, 19),
+      mouthO: new Spring1D(0, 160, 20),
+      // Lip-sync Viseme Springs
+      jawOpen: new Spring1D(0, 320, 24),
+      mouthWide: new Spring1D(0.5, 280, 23),
+      // Secondary Motion Springs (Hair & Clothes)
+      hairLagX: new Spring1D(0, 85, 12),
+      hairLagY: new Spring1D(0, 110, 13),
+      clothSway: new Spring1D(0, 80, 14),
+      // IK Wrist Targets & Wrist Rotations (Character Left = Viewer Right, Character Right = Viewer Left)
+      leftWristIK: new Spring2D(495, 1085, 115, 17),
+      rightWristIK: new Spring2D(225, 1085, 115, 17),
+      leftWristRot: new Spring1D(0.15, 125, 18),
+      rightWristRot: new Spring1D(-0.15, 125, 18)
     };
+
+    const particles = Array.from({ length: 22 }, () => ({
+      x: Math.random() * 720,
+      y: Math.random() * 1280,
+      r: 2 + Math.random() * 4.5,
+      speed: 16 + Math.random() * 28,
+      phase: Math.random() * Math.PI * 2
+    }));
 
     const defaultScript = `Yeh video khaas maine tumhare liye banayi hai, Avantika... isliye dhyan se sunna!
 
@@ -324,9 +445,7 @@ Avantika... ab aayi baat samajh mein? Ab dhyan se padhna, theek hai... tumhare e
     scriptDisplay.innerText = defaultScript;
 
     let scrollInterval = null;
-    function toggleScriptPanel() {
-      document.getElementById('scriptPanel').classList.toggle('open');
-    }
+    function toggleScriptPanel() { document.getElementById('scriptPanel').classList.toggle('open'); }
     function toggleScroll() {
       const btn = document.getElementById('btnScroll');
       if (scrollInterval) {
@@ -340,13 +459,20 @@ Avantika... ab aayi baat samajh mein? Ab dhyan se padhna, theek hai... tumhare e
     }
     function resetScroll() { scriptDisplay.scrollTop = 0; }
     function openEditModal() {
+      document.getElementById('hookInput').value = state.hookText;
       document.getElementById('scriptInput').value = scriptDisplay.innerText;
       document.getElementById('editModal').classList.add('open');
     }
     function closeEditModal() { document.getElementById('editModal').classList.remove('open'); }
     function saveScript() {
+      state.hookText = document.getElementById('hookInput').value || state.hookText;
       scriptDisplay.innerText = document.getElementById('scriptInput').value;
       closeEditModal();
+    }
+
+    function triggerActionPulse() {
+      state.hairLagY.v -= 140;
+      state.clothSway.v += (Math.random() > 0.5 ? 1 : -1) * 1.4;
     }
 
     function toggleOutfit() {
@@ -354,6 +480,13 @@ Avantika... ab aayi baat samajh mein? Ab dhyan se padhna, theek hai... tumhare e
       const btn = document.getElementById('btnOutfit');
       btn.innerText = state.outfit === 'vyro' ? '👕 VYRO 18' : '👕 GOAT Red';
       btn.style.background = state.outfit === 'vyro' ? '#2563eb' : '#dc2626';
+      triggerActionPulse();
+    }
+    function toggleAutoCam() {
+      state.autoCam = !state.autoCam;
+      const btn = document.getElementById('btnCamZoom');
+      btn.innerText = state.autoCam ? '🎥 Cam: AUTO' : '🎥 Cam: LOCK';
+      btn.classList.toggle('active', state.autoCam);
     }
     function setBg(idx, el) {
       state.bg = idx;
@@ -362,26 +495,28 @@ Avantika... ab aayi baat samajh mein? Ab dhyan se padhna, theek hai... tumhare e
     }
     function toggleManualTalk() {
       state.manualTalk = !state.manualTalk;
-      const btn = document.getElementById('btnTalk');
-      btn.innerText = state.manualTalk ? '🗣️ Talk: ON' : '🗣️ Talk: OFF';
-      btn.classList.toggle('green', state.manualTalk);
+      document.getElementById('btnTalk').classList.toggle('green', state.manualTalk);
     }
     function setGesture(g, el) {
       state.gesture = g;
       document.querySelectorAll('[data-g]').forEach(b => b.classList.remove('active'));
       el.classList.add('active');
+      triggerActionPulse();
     }
     function setEmote(e, el) {
       state.emote = e;
       document.querySelectorAll('[data-e]').forEach(b => b.classList.remove('active'));
       el.classList.add('active');
+      triggerActionPulse();
     }
     function setProp(p, el) {
       state.prop = p;
       document.querySelectorAll('[data-p]').forEach(b => b.classList.remove('active'));
       el.classList.add('active');
+      triggerActionPulse();
     }
 
+    // Web Audio API + Media Upload
     const mediaEl = document.getElementById('hiddenMedia');
     let audioCtx = null, analyser = null, dataArray = null, mediaSource = null, destNode = null;
 
@@ -397,6 +532,7 @@ Avantika... ab aayi baat samajh mein? Ab dhyan se padhna, theek hai... tumhare e
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
           analyser = audioCtx.createAnalyser();
           analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.65;
           dataArray = new Uint8Array(analyser.frequencyBinCount);
           mediaSource = audioCtx.createMediaElementSource(mediaEl);
           destNode = audioCtx.createMediaStreamDestination();
@@ -407,7 +543,6 @@ Avantika... ab aayi baat samajh mein? Ab dhyan se padhna, theek hai... tumhare e
       } catch (err) {
         console.warn('WebAudio fallback active', err);
       }
-
       playMedia();
     }
 
@@ -422,7 +557,7 @@ Avantika... ab aayi baat samajh mein? Ab dhyan se padhna, theek hai... tumhare e
 
     function toggleMediaPlay() {
       if (!mediaEl.src) {
-        alert('Pehle "Upload Audio" par tap karke apni audio ya screen-recorded video chunein!');
+        alert('Pehle "Audio/Vid" par tap karke apni audio ya screen-recorded video chunein!');
         return;
       }
       if (mediaEl.paused) {
@@ -470,7 +605,7 @@ Avantika... ab aayi baat samajh mein? Ab dhyan se padhna, theek hai... tumhare e
       }
 
       try {
-        const canvasStream = canvas.captureStream(30);
+        const canvasStream = canvas.captureStream(60);
         const tracks = [...canvasStream.getVideoTracks()];
         if (destNode && destNode.stream) {
           tracks.push(...destNode.stream.getAudioTracks());
@@ -517,256 +652,845 @@ Avantika... ab aayi baat samajh mein? Ab dhyan se padhna, theek hai... tumhare e
       document.getElementById('previewVideo').pause();
     }
 
+    // =========================================================================
+    // SKELETAL RIG + IK + SPRING PHYSICS + SEMI-REALISTIC SHADING ENGINE (60FPS)
+    // =========================================================================
+
     function drawBackground(t) {
       if (state.bg === 0) {
         const g = ctx.createLinearGradient(0, 0, 0, 1280);
-        g.addColorStop(0, '#0f172a');
+        g.addColorStop(0, '#070b14');
+        g.addColorStop(0.55, '#11192e');
         g.addColorStop(1, '#1e1b4b');
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, 720, 1280);
-        const rg = ctx.createRadialGradient(360, 560, 40, 360, 560, 420);
-        rg.addColorStop(0, 'rgba(56, 189, 248, 0.16)');
+
+        // Perspective Studio Grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
+        ctx.lineWidth = 2;
+        for (let x = 0; x <= 720; x += 60) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 1280); ctx.stroke();
+        }
+        for (let y = 0; y <= 1280; y += 60) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(720, y); ctx.stroke();
+        }
+
+        // Audio-Reactive Studio Rim Halo
+        const reactiveRadius = 355 + state.audioLevel * 80 + Math.sin(t * 2.1) * 14;
+        const rg = ctx.createRadialGradient(360, 580, 30, 360, 580, reactiveRadius);
+        const haloColor = state.emote === 'fire'
+          ? 'rgba(249, 115, 22, 0.36)'
+          : (state.outfit === 'goat' ? 'rgba(239, 68, 68, 0.28)' : 'rgba(56, 189, 248, 0.28)');
+        rg.addColorStop(0, haloColor);
         rg.addColorStop(1, 'rgba(15, 23, 42, 0)');
         ctx.fillStyle = rg;
         ctx.fillRect(0, 0, 720, 1280);
       } else if (state.bg === 1) {
         const g = ctx.createLinearGradient(0, 0, 720, 1280);
-        g.addColorStop(0, '#fb923c');
+        g.addColorStop(0, '#f97316');
         g.addColorStop(0.5, '#db2777');
-        g.addColorStop(1, '#4c1d95');
+        g.addColorStop(1, '#3b0764');
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, 720, 1280);
       } else if (state.bg === 2) {
-        ctx.fillStyle = '#f1f5f9';
+        ctx.fillStyle = '#f8fafc';
         ctx.fillRect(0, 0, 720, 1280);
-        ctx.fillStyle = '#e2e8f0';
-        ctx.beginPath();
-        ctx.arc(360, 620, 310, 0, Math.PI * 2);
-        ctx.fill();
+        const rg = ctx.createRadialGradient(360, 600, 50, 360, 600, 380);
+        rg.addColorStop(0, '#e0f2fe');
+        rg.addColorStop(1, '#f1f5f9');
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.arc(360, 600, 340, 0, Math.PI * 2); ctx.fill();
       } else {
         ctx.fillStyle = '#00b140';
         ctx.fillRect(0, 0, 720, 1280);
+        return;
       }
+
+      // Floating Bokeh Dust Particles
+      particles.forEach(p => {
+        const py = (p.y - t * p.speed) % 1280;
+        const finalY = py < 0 ? py + 1280 : py;
+        const px = p.x + Math.sin(t * 1.5 + p.phase) * 20;
+        ctx.fillStyle = state.bg === 2 ? 'rgba(37, 99, 235, 0.14)' : 'rgba(255, 255, 255, 0.16)';
+        ctx.beginPath();
+        ctx.arc(px, finalY, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
     }
 
-    function drawCharacter(t) {
-      const breathe = Math.sin(t * 2.5) * 6;
-      const headBob = Math.sin(t * 3.2) * (state.audioLevel > 0.05 ? 7 : 3);
-      const cx = 360;
+    function updateRigAndPhysics(dt) {
+      state.time += dt;
+      const t = state.time;
 
-      let headTilt = 0;
-      if (state.emote === 'thinking') headTilt = -0.09;
-      if (state.emote === 'excited') headTilt = Math.sin(t * 8) * 0.05;
-      if (state.emote === 'wink') headTilt = 0.06;
+      // 1. Random Natural Blinking (2.2s to 5.4s interval, smooth 150ms lid close/open)
+      state.blinkTimer -= dt;
+      if (state.blinkTimer <= 0 && !state.isBlinking) {
+        state.isBlinking = true;
+        state.blinkProgress = 0;
+      }
+      if (state.isBlinking) {
+        state.blinkProgress += dt / 0.15;
+        if (state.blinkProgress >= 1) {
+          state.isBlinking = false;
+          state.blinkProgress = 0;
+          state.blinkTimer = 2.0 + Math.random() * 3.4;
+        }
+      }
 
-      const skin = '#f7cbb2';
-      const skinShadow = '#e0ac8e';
-      const hair = '#18181b';
-      const shirtMain = state.outfit === 'vyro' ? '#5c3a21' : '#b91c1c';
-      const shirtDark = state.outfit === 'vyro' ? '#3f2614' : '#7f1d1d';
+      // 2. Natural Eye Saccades (Random subtle eye glances)
+      state.eyeTimer -= dt;
+      if (state.eyeTimer <= 0) {
+        state.eyeTargetX = (Math.random() - 0.5) * 7;
+        state.eyeTargetY = (Math.random() - 0.5) * 4;
+        state.eyeTimer = 1.2 + Math.random() * 2.2;
+      }
+
+      // 3. Camera Punch-In Spring
+      let tZoom = 1.0, tCamY = 0;
+      if (state.autoCam) {
+        if (state.emote === 'excited' || state.emote === 'mindblown' || state.emote === 'fire') {
+          tZoom = 1.11; tCamY = -36;
+        } else if (state.gesture === 'point' || state.gesture === 'thumbs' || state.emote === 'wink') {
+          tZoom = 1.07; tCamY = -20;
+        } else if (state.audioLevel > 0.25) {
+          tZoom = 1.03; tCamY = -10;
+        }
+      }
+      state.camZoom.target = tZoom;
+      state.camY.target = tCamY;
+      state.camZoom.step(dt);
+      state.camY.step(dt);
+
+      // 4. Idle Life: Breathing + Weight Shift + Spine/Head Micro-Motion
+      const breathCycle = Math.sin(t * 2.3);
+      const weightShift = Math.sin(t * 0.95) * 11 + Math.sin(t * 1.9) * 3;
+      const talkEnergy = clamp(state.audioLevel * 1.5, 0, 1);
+
+      state.hipSwayX.target = weightShift + (state.gesture === 'point' ? -10 : (state.gesture === 'wave' ? 8 : 0));
+      state.spineTilt.target = weightShift * 0.0022 + Math.sin(t * 1.2) * 0.015;
+
+      let tHeadTilt = Math.sin(t * 1.15) * 0.032 - weightShift * 0.0018;
+      let tBrowH = 0, tBrowIn = 0, tEyeL = 1, tEyeR = 1, tEyeScale = 1, tSmile = 0.65, tMouthO = 0;
+      let lookX = state.eyeTargetX * 0.45;
+      let lookY = state.eyeTargetY * 0.45;
+
+      // Expression Morph Targets (Smoothly blended via springs)
+      if (state.emote === 'friendly') {
+        tBrowH = -2; tSmile = 0.72;
+      } else if (state.emote === 'excited') {
+        tHeadTilt += Math.sin(t * 8.5) * 0.045;
+        tBrowH = -13; tBrowIn = -3; tEyeScale = 1.12; tSmile = 1.0;
+      } else if (state.emote === 'thinking') {
+        tHeadTilt = -0.11;
+        tBrowH = -7; tBrowIn = 5; tEyeL = 0.86; tEyeR = 0.94; tSmile = 0.15;
+        lookX = -7.5; lookY = -6.5;
+      } else if (state.emote === 'mindblown') {
+        tHeadTilt += Math.sin(t * 14) * 0.035;
+        tBrowH = -18; tBrowIn = -5; tEyeScale = 1.22; tSmile = 0.0; tMouthO = 1.0;
+        lookX = 0; lookY = -2;
+      } else if (state.emote === 'wink') {
+        tHeadTilt = 0.085;
+        tBrowH = -6; tEyeR = 0.0; tSmile = 0.92;
+        lookX = 3.5;
+      } else if (state.emote === 'fire') {
+        tHeadTilt = -0.045;
+        tBrowH = 4; tBrowIn = 11; tEyeL = 0.85; tEyeR = 0.85; tSmile = 0.88;
+      }
+
+      if (state.gesture === 'point') { lookX = -5.5; lookY = 1.5; }
+      if (state.gesture === 'wave') { lookX = 4.5; }
+
+      // Apply Blink Lid Closure smoothly on top of expression eyelid height
+      const blinkCurve = state.isBlinking ? Math.sin(state.blinkProgress * Math.PI) : 0;
+      state.eyeOpenL.target = tEyeL * (1 - blinkCurve);
+      state.eyeOpenR.target = tEyeR * (1 - blinkCurve);
+
+      state.headTilt.target = tHeadTilt;
+      state.headNod.target = Math.sin(t * 11) * (talkEnergy * 0.045) + breathCycle * 0.012;
+      state.browHeight.target = tBrowH;
+      state.browInner.target = tBrowIn;
+      state.eyeScale.target = tEyeScale;
+      state.mouthSmile.target = tSmile;
+      state.mouthO.target = tMouthO;
+
+      // Viseme Lip-Sync Targets from Audio Frequency Bands
+      state.jawOpen.target = clamp(state.audioLevel * 1.15, 0, 1);
+      state.mouthWide.target = clamp(0.32 + state.highFreqLevel * 0.85 - state.midFreqLevel * 0.25, 0.18, 1.0);
+
+      // Step all facial & body springs
+      state.hipSwayX.step(dt);
+      state.spineTilt.step(dt);
+      state.headTilt.step(dt);
+      state.headNod.step(dt);
+      state.browHeight.step(dt);
+      state.browInner.step(dt);
+      state.eyeOpenL.step(dt);
+      state.eyeOpenR.step(dt);
+      state.eyeScale.step(dt);
+      state.mouthSmile.step(dt);
+      state.mouthO.step(dt);
+      state.jawOpen.step(dt);
+      state.mouthWide.step(dt);
+
+      // Smooth eye gaze interpolation
+      state.eyeCurrentX = damp(state.eyeCurrentX || 0, lookX, 14, dt);
+      state.eyeCurrentY = damp(state.eyeCurrentY || 0, lookY, 14, dt);
+
+      // 5. Skeletal Hierarchy Positions (Hips -> Spine -> Neck -> Head & Shoulders)
+      const hipX = 360 + state.hipSwayX.x;
+      const hipY = 1230;
+      const spineLen = 365 - breathCycle * 5;
+      const spineAngle = -Math.PI * 0.5 + state.spineTilt.x;
+
+      const chestX = hipX + Math.cos(spineAngle) * spineLen;
+      const chestY = hipY + Math.sin(spineAngle) * spineLen;
+
+      const neckLen = 112;
+      const neckAngle = spineAngle + state.headTilt.x * 0.35;
+      const neckTopX = chestX + Math.cos(neckAngle) * neckLen;
+      const neckTopY = chestY + Math.sin(neckAngle) * neckLen;
+
+      const headX = neckTopX + Math.sin(state.headTilt.x) * 18;
+      const headY = neckTopY - 142;
+
+      // Shoulders attached to upper torso (Character Left = Viewer Right, Character Right = Viewer Left)
+      const shoulderSpan = 144;
+      const perpAngle = spineAngle + Math.PI * 0.5;
+      const leftShoulder = {
+        x: chestX + Math.cos(perpAngle) * shoulderSpan,
+        y: chestY + Math.sin(perpAngle) * shoulderSpan + 24
+      };
+      const rightShoulder = {
+        x: chestX - Math.cos(perpAngle) * shoulderSpan,
+        y: chestY - Math.sin(perpAngle) * shoulderSpan + 24
+      };
+
+      // 6. IK Wrist Targets for Gestures (Smooth Spring Transitions — Zero Snapping)
+      let tLW = { x: leftShoulder.x + 28, y: leftShoulder.y + 235 + breathCycle * 4 };
+      let tRW = { x: rightShoulder.x - 28, y: rightShoulder.y + 235 + breathCycle * 4 };
+      let tLRot = 0.25, tRRot = -0.25;
+
+      if (state.gesture === 'wave') {
+        const waveOsc = Math.sin(t * 8.5);
+        tLW = {
+          x: leftShoulder.x + 115 + waveOsc * 42,
+          y: leftShoulder.y - 145 + Math.abs(waveOsc) * 18
+        };
+        tLRot = -0.45 + waveOsc * 0.45;
+      } else if (state.gesture === 'point') {
+        const jab = Math.sin(t * 6.5) * 14;
+        tRW = {
+          x: rightShoulder.x - 65 - jab,
+          y: rightShoulder.y + 35 + Math.cos(t * 6.5) * 8
+        };
+        tRRot = -0.15;
+      } else if (state.gesture === 'explain') {
+        const beat = Math.sin(t * 5.2);
+        const beat2 = Math.cos(t * 5.2);
+        tLW = { x: leftShoulder.x + 88 + beat * 18, y: leftShoulder.y + 92 + beat2 * 16 };
+        tRW = { x: rightShoulder.x - 88 - beat * 18, y: rightShoulder.y + 92 - beat2 * 16 };
+        tLRot = 0.15 + beat * 0.2;
+        tRRot = -0.15 - beat * 0.2;
+      } else if (state.gesture === 'stop') {
+        tLW = { x: leftShoulder.x + 75, y: leftShoulder.y - 18 + Math.sin(t * 3.8) * 9 };
+        tLRot = -0.2;
+      } else if (state.gesture === 'thumbs') {
+        tLW = { x: leftShoulder.x + 72, y: leftShoulder.y + 42 + Math.sin(t * 5) * 11 };
+        tLRot = 0.05;
+      } else if (state.emote === 'thinking') {
+        // Hand rests near chin naturally
+        tRW = { x: headX - 38, y: headY + 138 + Math.sin(t * 2.4) * 5 };
+        tRRot = 0.35;
+      } else if (talkEnergy > 0.08) {
+        // Subtle conversational hand emphasis while speaking
+        const talkBeat = Math.sin(t * 4.5);
+        tLW = {
+          x: leftShoulder.x + 42 + talkEnergy * 32,
+          y: leftShoulder.y + 210 - talkEnergy * 65 - talkBeat * 14 * talkEnergy
+        };
+        tLRot = 0.1 + talkBeat * 0.18 * talkEnergy;
+      }
+
+      state.leftWristIK.setTarget(tLW.x, tLW.y);
+      state.rightWristIK.setTarget(tRW.x, tRW.y);
+      state.leftWristRot.target = tLRot;
+      state.rightWristRot.target = tRRot;
+
+      state.leftWristIK.step(dt);
+      state.rightWristIK.step(dt);
+      state.leftWristRot.step(dt);
+      state.rightWristRot.step(dt);
+
+      // Solve 2-Bone IK for both arms (L1 = upper arm 128px, L2 = forearm 124px)
+      const leftArmIK = solveArmIK(leftShoulder, { x: state.leftWristIK.x, y: state.leftWristIK.y }, 128, 124, -1);
+      const rightArmIK = solveArmIK(rightShoulder, { x: state.rightWristIK.x, y: state.rightWristIK.y }, 128, 124, 1);
+
+      // 7. Secondary Motion Springs (Hair & Clothing follow head/torso velocity)
+      state.hairLagX.target = -state.headTilt.x * 48 - state.hipSwayX.v * 0.08;
+      state.hairLagY.target = -state.headNod.x * 45 + state.audioLevel * 7 + breathCycle * 2.5;
+      state.clothSway.target = -state.hipSwayX.v * 0.06 - state.spineTilt.x * 35;
+
+      state.hairLagX.step(dt);
+      state.hairLagY.step(dt);
+      state.clothSway.step(dt);
+
+      // Store computed skeleton frame for rendering
+      state.rig = {
+        hip: { x: hipX, y: hipY },
+        chest: { x: chestX, y: chestY },
+        neckTop: { x: neckTopX, y: neckTopY },
+        head: { x: headX, y: headY },
+        spineAngle,
+        breathCycle,
+        leftArmIK,
+        rightArmIK
+      };
+    }
+
+    function drawGroundShadow() {
+      const { hip } = state.rig;
+      const g = ctx.createRadialGradient(hip.x, 1268, 20, hip.x, 1268, 250);
+      g.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
+      g.addColorStop(0.6, 'rgba(0, 0, 0, 0.25)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(hip.x, 1268, 250, 32, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawLimbSegment(p1, p2, r1, r2, gradColors, rimSide = 1) {
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ang = Math.atan2(dy, dx);
 
       ctx.save();
-      ctx.fillStyle = shirtMain;
+      ctx.translate(p1.x, p1.y);
+      ctx.rotate(ang);
+
+      const g = ctx.createLinearGradient(0, -r1, 0, r1);
+      g.addColorStop(0, gradColors[0]);
+      g.addColorStop(0.55, gradColors[1]);
+      g.addColorStop(1, gradColors[2]);
+
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.moveTo(190, 1280);
-      ctx.lineTo(210, 860 + breathe);
-      ctx.quadraticCurveTo(360, 810 + breathe, 510, 860 + breathe);
-      ctx.lineTo(530, 1280);
+      ctx.arc(0, 0, r1, Math.PI * 0.5, Math.PI * 1.5);
+      ctx.lineTo(len, -r2);
+      ctx.arc(len, 0, r2, -Math.PI * 0.5, Math.PI * 0.5);
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = shirtDark;
+      // Subtle rim highlight along upper edge
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(360, 855 + breathe, 68, 0, Math.PI, false);
-      ctx.fill();
-
-      ctx.fillStyle = '#fbbf24';
-      ctx.font = '900 42px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(state.outfit === 'vyro' ? 'VYRO' : 'GOAT', 360, 1025 + breathe);
-      ctx.font = '800 32px system-ui, sans-serif';
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillText(state.outfit === 'vyro' ? '18' : '07', 360, 1068 + breathe);
-
-      ctx.fillStyle = skinShadow;
-      ctx.fillRect(322, 745 + breathe, 76, 115);
-
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(360, 845 + breathe, 64, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.moveTo(4, -r1 * 0.85 * rimSide);
+      ctx.lineTo(len - 4, -r2 * 0.85 * rimSide);
       ctx.stroke();
 
-      drawArms(t, breathe, skin, shirtMain);
+      ctx.restore();
+    }
 
+    function drawHand(wrist, angle, isLeft, skinLight, skin, skinShadow) {
       ctx.save();
-      ctx.translate(cx, 610 + breathe + headBob);
-      ctx.rotate(headTilt);
+      ctx.translate(wrist.x, wrist.y);
+      ctx.rotate(angle);
 
-      ctx.fillStyle = skinShadow;
-      ctx.beginPath(); ctx.ellipse(-122, 10, 18, 30, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(122, 10, 18, 30, 0, 0, Math.PI * 2); ctx.fill();
+      const palmGrad = ctx.createRadialGradient(-4, -4, 4, 0, 0, 26);
+      palmGrad.addColorStop(0, skinLight);
+      palmGrad.addColorStop(0.7, skin);
+      palmGrad.addColorStop(1, skinShadow);
 
-      ctx.fillStyle = skin;
+      ctx.fillStyle = palmGrad;
       ctx.beginPath();
-      ctx.moveTo(-118, -50);
+      ctx.roundRect(-18, -16, 36, 38, 16);
+      ctx.fill();
+
+      // Articulated Fingers & Thumb based on gesture
+      const dir = isLeft ? -1 : 1;
+      if (state.gesture === 'point' && !isLeft) {
+        // Extended index finger pointing out
+        ctx.beginPath(); ctx.roundRect(-34, -10, 28, 10, 5); ctx.fill();
+        // Curled fingers
+        ctx.fillStyle = skinShadow;
+        ctx.beginPath(); ctx.roundRect(-18, 2, 16, 18, 7); ctx.fill();
+      } else if (state.gesture === 'thumbs' && isLeft) {
+        // Raised thumb
+        ctx.beginPath(); ctx.roundRect(-22, -32, 11, 24, 5.5); ctx.fill();
+        ctx.fillStyle = skinShadow;
+        ctx.beginPath(); ctx.roundRect(-8, -10, 22, 26, 9); ctx.fill();
+      } else if (state.gesture === 'stop' && isLeft) {
+        // Open palm fingers spread
+        for (let f = -12; f <= 12; f += 8) {
+          ctx.beginPath(); ctx.roundRect(f - 3.5, -34, 7, 22, 3.5); ctx.fill();
+        }
+      } else {
+        // Relaxed natural thumb
+        ctx.beginPath();
+        ctx.ellipse(dir * 16, -2, 7, 12, dir * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawArmChain(ik, wristRot, isLeft, palette) {
+      const { shoulder, elbow, wrist, forearmAngle } = ik;
+      const { skinLight, skin, skinShadow, shirtLight, shirtMain, shirtDark } = palette;
+
+      // 1. Upper Arm (T-Shirt Sleeve + Bicep)
+      drawLimbSegment(shoulder, elbow, 30, 23, [shirtLight, shirtMain, shirtDark], isLeft ? -1 : 1);
+
+      // Sleeve Cuff Ring
+      const cuffPos = {
+        x: lerp(shoulder.x, elbow.x, 0.78),
+        y: lerp(shoulder.y, elbow.y, 0.78)
+      };
+      ctx.save();
+      ctx.translate(cuffPos.x, cuffPos.y);
+      ctx.rotate(Math.atan2(elbow.y - shoulder.y, elbow.x - shoulder.x));
+      ctx.fillStyle = shirtDark;
+      ctx.beginPath();
+      ctx.roundRect(-6, -25, 12, 50, 5);
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Forearm (Skin with 3D cylindrical gradient)
+      drawLimbSegment(elbow, wrist, 20, 15, [skinLight, skin, skinShadow], isLeft ? -1 : 1);
+
+      // 3. Wrist Accessories (Blue/Silver Watch on Character Left, Gold Kada on Character Right)
+      const accPos = {
+        x: lerp(elbow.x, wrist.x, 0.84),
+        y: lerp(elbow.y, wrist.y, 0.84)
+      };
+      ctx.save();
+      ctx.translate(accPos.x, accPos.y);
+      ctx.rotate(forearmAngle);
+      if (isLeft) {
+        // Sleek Smart Watch
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.roundRect(-7, -18, 14, 36, 4); ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else {
+        // Metallic Gold Kada
+        const goldGrad = ctx.createLinearGradient(0, -18, 0, 18);
+        goldGrad.addColorStop(0, '#fef08a');
+        goldGrad.addColorStop(0.5, '#f59e0b');
+        goldGrad.addColorStop(1, '#b45309');
+        ctx.fillStyle = goldGrad;
+        ctx.beginPath(); ctx.roundRect(-5, -17, 10, 34, 4); ctx.fill();
+      }
+      ctx.restore();
+
+      // 4. Articulated Hand
+      drawHand(wrist, forearmAngle + wristRot, isLeft, skinLight, skin, skinShadow);
+    }
+
+    function drawCharacter(t) {
+      const { hip, chest, neckTop, head, spineAngle, breathCycle, leftArmIK, rightArmIK } = state.rig;
+
+      const palette = {
+        skin: '#f7cbb2',
+        skinLight: '#ffe5d4',
+        skinShadow: '#d99b7a',
+        hair: '#121217',
+        hairMid: '#23232c',
+        hairSpec: '#3f3f4e',
+        shirtMain: state.outfit === 'vyro' ? '#5c3a21' : '#b91c1c',
+        shirtLight: state.outfit === 'vyro' ? '#825331' : '#ef4444',
+        shirtDark: state.outfit === 'vyro' ? '#361f0f' : '#7f1d1d'
+      };
+
+      drawGroundShadow();
+
+      // 1. Back Hair Layer (Secondary Motion Lag)
+      ctx.save();
+      ctx.translate(head.x + state.hairLagX.x * 0.65, head.y + state.hairLagY.x * 0.65);
+      ctx.rotate(state.headTilt.x + state.headNod.x);
+      ctx.fillStyle = palette.hair;
+      ctx.beginPath();
+      ctx.ellipse(0, -35, 130, 145, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Torso Mesh (Hips to Chest with Secondary Clothing Sway)
+      ctx.save();
+      const torsoLean = spineAngle + Math.PI * 0.5;
+      const sway = state.clothSway.x;
+      const breathExpand = breathCycle * 4;
+
+      const torsoGrad = ctx.createLinearGradient(chest.x - 165, chest.y, chest.x + 165, hip.y);
+      torsoGrad.addColorStop(0, palette.shirtLight);
+      torsoGrad.addColorStop(0.55, palette.shirtMain);
+      torsoGrad.addColorStop(1, palette.shirtDark);
+
+      ctx.fillStyle = torsoGrad;
+      ctx.beginPath();
+      ctx.moveTo(hip.x - 175 + sway * 0.4, 1285);
+      ctx.quadraticCurveTo(hip.x - 155 + sway, (hip.y + chest.y) * 0.5, chest.x - 154 - breathExpand, chest.y + 12);
+      ctx.quadraticCurveTo(chest.x, chest.y - 36, chest.x + 154 + breathExpand, chest.y + 12);
+      ctx.quadraticCurveTo(hip.x + 155 + sway, (hip.y + chest.y) * 0.5, hip.x + 175 + sway * 0.4, 1285);
+      ctx.closePath();
+      ctx.fill();
+
+      // Studio Rim Light along upper shoulders
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(chest.x - 150 - breathExpand, chest.y + 12);
+      ctx.quadraticCurveTo(chest.x, chest.y - 35, chest.x + 150 + breathExpand, chest.y + 12);
+      ctx.stroke();
+
+      // Crew-Neck Collar & Soft Cloth Folds
+      ctx.fillStyle = palette.shirtDark;
+      ctx.beginPath();
+      ctx.ellipse(chest.x, chest.y + 8, 72, 34, torsoLean, 0, Math.PI);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.18)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(chest.x - 95, chest.y + 85);
+      ctx.quadraticCurveTo(chest.x - 75 + sway, chest.y + 165, chest.x - 105 + sway, chest.y + 245);
+      ctx.moveTo(chest.x + 95, chest.y + 85);
+      ctx.quadraticCurveTo(chest.x + 75 + sway, chest.y + 165, chest.x + 105 + sway, chest.y + 245);
+      ctx.stroke();
+
+      // Shirt Typography (VYRO 18 / GOAT 07)
+      ctx.save();
+      ctx.translate(chest.x + sway * 0.45, chest.y + 168);
+      ctx.rotate(torsoLean);
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '900 44px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.outfit === 'vyro' ? 'VYRO' : 'GOAT', 0, 0);
+      ctx.font = '800 32px system-ui, sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(state.outfit === 'vyro' ? '18' : '07', 0, 42);
+      ctx.restore();
+      ctx.restore();
+
+      // 3. Neck Column + Chin Drop Shadow + Thin Silver Chain
+      drawLimbSegment(chest, neckTop, 42, 37, [palette.skin, palette.skinShadow, '#c48362'], 1);
+
+      ctx.fillStyle = 'rgba(92, 38, 12, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(neckTop.x, neckTop.y + 12, 46, 20, state.headTilt.x, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Metallic Silver Chain resting on collarbone
+      ctx.save();
+      ctx.translate(chest.x, chest.y + 6);
+      ctx.rotate(torsoLean);
+      const chainGrad = ctx.createLinearGradient(-64, 0, 64, 35);
+      chainGrad.addColorStop(0, '#cbd5e1');
+      chainGrad.addColorStop(0.5, '#ffffff');
+      chainGrad.addColorStop(1, '#94a3b8');
+      ctx.strokeStyle = chainGrad;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.arc(0, -4, 65, 0.14 * Math.PI, 0.86 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. IK Arms (Left & Right)
+      drawArmChain(leftArmIK, state.leftWristRot.x, true, palette);
+      drawArmChain(rightArmIK, state.rightWristRot.x, false, palette);
+
+      // 5. Head Assembly (Clean-Shaven Fair-Peach Face)
+      ctx.save();
+      ctx.translate(head.x, head.y);
+      ctx.rotate(state.headTilt.x + state.headNod.x);
+
+      // Ears with inner helix shading
+      [-120, 120].forEach((ex, i) => {
+        ctx.fillStyle = palette.skinShadow;
+        ctx.beginPath(); ctx.ellipse(ex, 12, 18, 30, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#b87756';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(ex * 0.96, 12, 8, i === 0 ? -0.4 * Math.PI : 0.6 * Math.PI, i === 0 ? 0.4 * Math.PI : 1.4 * Math.PI); ctx.stroke();
+      });
+
+      // Semi-Realistic Face Gradient & Rim Highlight
+      const faceGrad = ctx.createRadialGradient(-28, -38, 18, 0, 5, 168);
+      faceGrad.addColorStop(0, palette.skinLight);
+      faceGrad.addColorStop(0.68, palette.skin);
+      faceGrad.addColorStop(1, palette.skinShadow);
+
+      ctx.fillStyle = faceGrad;
+      ctx.beginPath();
+      ctx.moveTo(-118, -48);
       ctx.quadraticCurveTo(-122, 95, 0, 148);
-      ctx.quadraticCurveTo(122, 95, 118, -50);
+      ctx.quadraticCurveTo(122, 95, 118, -48);
       ctx.quadraticCurveTo(118, -155, 0, -155);
-      ctx.quadraticCurveTo(-118, -155, -118, -50);
+      ctx.quadraticCurveTo(-118, -155, -118, -48);
       ctx.fill();
 
-      ctx.fillStyle = 'rgba(244, 114, 182, 0.18)';
-      ctx.beginPath(); ctx.ellipse(-65, 38, 24, 13, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(65, 38, 24, 13, 0, 0, Math.PI * 2); ctx.fill();
-
-      ctx.fillStyle = hair;
+      // Subtle Jawline Rim Light
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(-124, -25);
-      ctx.quadraticCurveTo(-135, -175, 0, -180);
-      ctx.quadraticCurveTo(135, -175, 124, -25);
-      ctx.quadraticCurveTo(115, -95, 45, -108);
-      ctx.quadraticCurveTo(15, -85, -10, -105);
-      ctx.quadraticCurveTo(-85, -105, -124, -25);
+      ctx.moveTo(-114, 15);
+      ctx.quadraticCurveTo(-105, 96, 0, 145);
+      ctx.stroke();
+
+      // Warm Subsurface Cheek Blush
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.17)';
+      ctx.beginPath(); ctx.ellipse(-66, 38, 25, 13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(66, 38, 25, 13, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Front Hair Volume with Spring Secondary Motion
+      ctx.save();
+      ctx.translate(state.hairLagX.x, state.hairLagY.x);
+      const hairGrad = ctx.createLinearGradient(-120, -185, 120, -20);
+      hairGrad.addColorStop(0, palette.hairMid);
+      hairGrad.addColorStop(0.45, palette.hair);
+      hairGrad.addColorStop(1, '#09090b');
+
+      ctx.fillStyle = hairGrad;
+      ctx.beginPath();
+      ctx.moveTo(-125, -20);
+      ctx.quadraticCurveTo(-136, -178, 0, -185);
+      ctx.quadraticCurveTo(136, -178, 125, -20);
+      ctx.quadraticCurveTo(114, -95, 45, -108);
+      ctx.quadraticCurveTo(14, -80, -12, -106);
+      ctx.quadraticCurveTo(-86, -104, -125, -20);
       ctx.fill();
 
-      ctx.strokeStyle = '#1f2937';
-      ctx.lineWidth = 7;
+      // Hair Anisotropic Sheen
+      ctx.strokeStyle = palette.hairSpec;
+      ctx.lineWidth = 5.5;
       ctx.lineCap = 'round';
-      const browLift = (state.emote === 'excited' || state.emote === 'mindblown') ? -12 : (state.emote === 'thinking' ? -6 : 0);
-      ctx.beginPath(); ctx.moveTo(-72, -45 + browLift); ctx.quadraticCurveTo(-48, -56 + browLift, -24, -45 + browLift); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(24, -45); ctx.quadraticCurveTo(48, -56, 72, -45); ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, -96, 88, 1.18 * Math.PI, 1.78 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
 
-      drawEyes();
+      // Morphed Eyebrows
+      ctx.strokeStyle = '#18181b';
+      ctx.lineWidth = 7.5;
+      ctx.lineCap = 'round';
+      const bh = state.browHeight.x;
+      const bi = state.browInner.x;
+      ctx.beginPath();
+      ctx.moveTo(-74, -46 + bh);
+      ctx.quadraticCurveTo(-48, -58 + bh, -22, -46 + bh + bi);
+      ctx.stroke();
 
-      ctx.strokeStyle = skinShadow;
-      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(22, -46 + bh + bi);
+      ctx.quadraticCurveTo(48, -58 + bh, 74, -46 + bh);
+      ctx.stroke();
+
+      // Morphed Eyelids & Tracking Pupils
+      drawEyesMorphed(palette);
+
+      // Sculpted Nose
+      ctx.strokeStyle = palette.skinShadow;
+      ctx.lineWidth = 4.8;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(0, -12);
       ctx.lineTo(-7, 24);
       ctx.lineTo(6, 28);
       ctx.stroke();
 
-      drawMouth(t);
+      // Multi-Viseme + Expression Morphed Mouth
+      drawMorphedVisemeMouth(palette);
 
-      ctx.restore();
-      ctx.restore();
+      // Emote Head Particles
+      drawEmoteHeadFX(t);
 
-      drawProps(t, breathe);
+      ctx.restore(); // End Head
     }
 
-    function drawEyes() {
-      if (state.isBlinking) {
+    function drawEyesMorphed(palette) {
+      const px = state.eyeCurrentX;
+      const py = -12 + state.eyeCurrentY;
+      const sc = state.eyeScale.x;
+
+      const drawSingleEye = (cx, openRatio, isRight) => {
+        const rx = 23 * sc;
+        const ry = 17 * sc;
+
+        if (openRatio <= 0.08) {
+          // Closed / Winked Eyelid Curve
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          const arch = state.emote === 'wink' && isRight ? -24 : -6;
+          ctx.moveTo(cx - rx, -11);
+          ctx.quadraticCurveTo(cx, arch, cx + rx, -11);
+          ctx.stroke();
+          return;
+        }
+
+        ctx.save();
+        // Clip sclera to morphed eyelid aperture
+        ctx.beginPath();
+        ctx.ellipse(cx, -12, rx, ry * openRatio, 0, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Sclera with top eyelid shadow
+        const scleraGrad = ctx.createLinearGradient(cx, -12 - ry, cx, -12 + ry);
+        scleraGrad.addColorStop(0, '#cbd5e1');
+        scleraGrad.addColorStop(0.28, '#ffffff');
+        scleraGrad.addColorStop(1, '#f8fafc');
+        ctx.fillStyle = scleraGrad;
+        ctx.fillRect(cx - rx - 2, -12 - ry - 2, rx * 2 + 4, ry * 2 + 4);
+
+        // Iris + Pupil
+        ctx.fillStyle = '#1e1b18';
+        ctx.beginPath(); ctx.arc(cx + px, py, 11 * sc, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath(); ctx.arc(cx + px, py, 6 * sc, 0, Math.PI * 2); ctx.fill();
+
+        // Crisp Catchlight
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(cx - 4 + px, py - 3.5, 3.8 * sc, 0, Math.PI * 2); ctx.fill();
+
+        ctx.restore();
+
+        // Upper Eyelid Lash Line
         ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(-68, -12); ctx.lineTo(-28, -12); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(28, -12); ctx.lineTo(68, -12); ctx.stroke();
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.ellipse(cx, -12, rx, ry * openRatio, 0, Math.PI * 1.05, Math.PI * 1.95);
+        ctx.stroke();
+      };
+
+      drawSingleEye(-48, state.eyeOpenL.x, false);
+      drawSingleEye(48, state.eyeOpenR.x, true);
+    }
+
+    function drawMorphedVisemeMouth(palette) {
+      const jaw = state.jawOpen.x;       // 0..1 vertical opening
+      const wide = state.mouthWide.x;    // 0.18..1.0 horizontal spread
+      const smile = state.mouthSmile.x;  // 0..1 corner lift
+      const oShape = state.mouthO.x;     // 0..1 mindblown O
+
+      const openPx = jaw * 30;
+      const halfW = lerp(18, 34, wide) * (1 - oShape * 0.35);
+      const cornerLift = smile * 11;
+
+      if (oShape > 0.45 && openPx < 8) {
+        // Surprised / Mind-blown O mouth
+        ctx.fillStyle = '#6b141a';
+        ctx.beginPath();
+        ctx.ellipse(0, 68, 16, 20 * oShape, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
         return;
       }
 
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.ellipse(-48, -12, 22, 16, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#1e293b';
-      const pupilY = state.emote === 'thinking' ? -18 : -12;
-      ctx.beginPath(); ctx.arc(-48, pupilY, 10, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(-51, pupilY - 3, 3.5, 0, Math.PI * 2); ctx.fill();
-
-      if (state.emote === 'wink') {
-        ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.moveTo(28, -10); ctx.quadraticCurveTo(48, -22, 68, -10); ctx.stroke();
-      } else {
-        ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.ellipse(48, -12, 22, 16, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath(); ctx.arc(48, pupilY, 10, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.arc(45, pupilY - 3, 3.5, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-
-    function drawMouth(t) {
-      const openAmt = state.audioLevel * 34;
-      ctx.fillStyle = '#7f1d1d';
-      ctx.strokeStyle = '#991b1b';
-      ctx.lineWidth = 4;
-
-      if (openAmt > 3) {
+      if (openPx > 3.2) {
+        // Continuous Morphed Talking Viseme (A / E / O / Smile)
+        ctx.save();
         ctx.beginPath();
-        ctx.ellipse(0, 68, 26, Math.min(26, openAmt), 0, 0, Math.PI * 2);
+        ctx.moveTo(-halfW, 64 - cornerLift * 0.5);
+        ctx.quadraticCurveTo(0, 62 - openPx * 0.35, halfW, 64 - cornerLift * 0.5);
+        ctx.quadraticCurveTo(halfW * 0.75, 66 + openPx, 0, 68 + openPx);
+        ctx.quadraticCurveTo(-halfW * 0.75, 66 + openPx, -halfW, 64 - cornerLift * 0.5);
+        ctx.closePath();
+
+        ctx.fillStyle = '#6b141a';
         ctx.fill();
-        ctx.fillStyle = '#f43f5e';
-        ctx.beginPath();
-        ctx.ellipse(0, 74, 14, Math.min(10, openAmt * 0.45), 0, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.beginPath();
-        if (state.emote === 'mindblown') {
-          ctx.arc(0, 68, 16, 0, Math.PI * 2);
+        ctx.save();
+        ctx.clip();
+
+        // Upper Teeth
+        if (openPx > 7.5 && wide > 0.35) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.roundRect(-halfW * 0.78, 58 - openPx * 0.25, halfW * 1.56, 9, 3);
           ctx.fill();
-        } else if (state.emote === 'laugh' || state.emote === 'excited') {
-          ctx.arc(0, 60, 30, 0.1 * Math.PI, 0.9 * Math.PI);
+        }
+
+        // Tongue
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.ellipse(0, 69 + openPx * 0.65, halfW * 0.62, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        // Closed Morphed Smile / Neutral Expression
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+
+        if (smile > 0.82) {
+          // Wide Tooth Smile (Excited / Wink / Motivate)
+          ctx.beginPath();
+          ctx.moveTo(-halfW, 60 - cornerLift * 0.5);
+          ctx.quadraticCurveTo(0, 62, halfW, 60 - cornerLift * 0.5);
+          ctx.quadraticCurveTo(0, 78 + smile * 6, -halfW, 60 - cornerLift * 0.5);
           ctx.closePath();
-          ctx.fillStyle = '#fff';
+          ctx.fillStyle = '#ffffff';
           ctx.fill();
           ctx.stroke();
         } else {
-          ctx.arc(0, 58, 28, 0.15 * Math.PI, 0.85 * Math.PI);
+          // Smooth Curved Smile
+          ctx.beginPath();
+          ctx.moveTo(-halfW * 0.85, 64 - cornerLift * 0.6);
+          ctx.quadraticCurveTo(0, 64 + cornerLift * 0.9, halfW * 0.85, 64 - cornerLift * 0.6);
           ctx.stroke();
         }
       }
     }
 
-    function drawArms(t, breathe, skin, shirtMain) {
-      ctx.lineCap = 'round';
-      ctx.save();
-      let leftAngle = 0.15;
-      if (state.gesture === 'wave') leftAngle = -2.3 + Math.sin(t * 9) * 0.35;
-      if (state.gesture === 'explain') leftAngle = -0.6 + Math.sin(t * 5) * 0.15;
-
-      ctx.translate(500, 890 + breathe);
-      ctx.rotate(leftAngle);
-      ctx.fillStyle = shirtMain;
-      ctx.beginPath(); ctx.roundRect(-24, 0, 52, 95, 20); ctx.fill();
-      ctx.fillStyle = skin;
-      ctx.beginPath(); ctx.roundRect(-18, 85, 38, 130, 18); ctx.fill();
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(-20, 185, 42, 16);
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath(); ctx.arc(1, 193, 11, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = skin;
-      ctx.beginPath(); ctx.arc(1, 222, 22, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-
-      ctx.save();
-      let rightAngle = -0.15;
-      if (state.gesture === 'point') rightAngle = 1.1 + Math.sin(t * 6) * 0.12;
-      if (state.gesture === 'explain') rightAngle = 0.6 - Math.sin(t * 5) * 0.15;
-
-      ctx.translate(220, 890 + breathe);
-      ctx.rotate(rightAngle);
-      ctx.fillStyle = shirtMain;
-      ctx.beginPath(); ctx.roundRect(-28, 0, 52, 95, 20); ctx.fill();
-      ctx.fillStyle = skin;
-      ctx.beginPath(); ctx.roundRect(-20, 85, 38, 130, 18); ctx.fill();
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 8;
-      ctx.beginPath(); ctx.moveTo(-20, 192); ctx.lineTo(18, 192); ctx.stroke();
-      ctx.fillStyle = skin;
-      ctx.beginPath(); ctx.arc(-1, 222, 22, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
+    function drawEmoteHeadFX(t) {
+      if (state.emote === 'thinking') {
+        const bob = Math.sin(t * 4) * 6;
+        ctx.save();
+        ctx.translate(-145, -135 + bob);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+        ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '38px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('💡', 0, 12);
+        ctx.restore();
+      } else if (state.emote === 'mindblown') {
+        const pulse = 1 + Math.sin(t * 15) * 0.1;
+        ctx.save();
+        ctx.scale(pulse, pulse);
+        ctx.font = '36px sans-serif';
+        ctx.fillText('⚡', -155, -95);
+        ctx.fillText('💥', 120, -105);
+        ctx.restore();
+      } else if (state.emote === 'fire') {
+        const bob = Math.sin(t * 8) * 5;
+        ctx.font = '38px sans-serif';
+        ctx.fillText('🔥', -150, -85 + bob);
+        ctx.fillText('🔥', 115, -85 - bob);
+      }
     }
 
-    function drawProps(t, breathe) {
+    function drawProps(t, breathCycle) {
       const floatY = Math.sin(t * 3) * 8;
+
       if (state.prop === 'notebook') {
         ctx.save();
-        ctx.translate(155, 760 + floatY);
+        ctx.translate(150, 750 + floatY);
         ctx.rotate(-0.12);
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath(); ctx.roundRect(-50, -62, 112, 142, 14); ctx.fill();
         ctx.fillStyle = '#facc15';
-        ctx.beginPath(); ctx.roundRect(-55, -70, 110, 140, 12); ctx.fill();
-        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.roundRect(-56, -70, 112, 140, 14); ctx.fill();
+        ctx.fillStyle = '#fef9c3';
         ctx.fillRect(-42, -55, 84, 110);
         ctx.strokeStyle = '#94a3b8';
         ctx.lineWidth = 3;
@@ -774,63 +1498,121 @@ Avantika... ab aayi baat samajh mein? Ab dhyan se padhna, theek hai... tumhare e
           ctx.beginPath(); ctx.moveTo(-30, y); ctx.lineTo(30, y); ctx.stroke();
         }
         ctx.strokeStyle = '#2563eb';
-        ctx.lineWidth = 8;
-        ctx.beginPath(); ctx.moveTo(45, -50); ctx.lineTo(25, 50); ctx.stroke();
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(46, -52); ctx.lineTo(24, 52); ctx.stroke();
         ctx.restore();
       } else if (state.prop === 'mic') {
         ctx.save();
-        ctx.translate(360, 1170 + breathe * 0.4);
-        ctx.fillStyle = '#334155';
-        ctx.fillRect(-10, 0, 20, 120);
-        ctx.fillStyle = '#64748b';
-        ctx.beginPath(); ctx.roundRect(-28, -65, 56, 75, 28); ctx.fill();
+        ctx.translate(360, 1165 + breathCycle * 2.5);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(-10, 0, 20, 125);
+        ctx.fillStyle = '#475569';
+        ctx.beginPath(); ctx.roundRect(-30, -68, 60, 78, 30); ctx.fill();
         ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-26, -28); ctx.lineTo(26, -28); ctx.stroke();
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(-28, -30); ctx.lineTo(28, -30); ctx.stroke();
         ctx.restore();
       } else if (state.prop === 'hearts') {
-        ctx.font = '44px sans-serif';
-        ctx.fillText('❤️', 120, 440 + floatY);
-        ctx.fillText('💖', 540, 490 - floatY);
+        ctx.font = '46px sans-serif';
+        ctx.fillText('❤️', 105, 430 + floatY);
+        ctx.fillText('💖', 545, 480 - floatY);
         ctx.font = '32px sans-serif';
-        ctx.fillText('❤️', 520, 360 + floatY);
+        ctx.fillText('✨', 525, 350 + floatY);
+      } else if (state.prop === 'banner') {
+        ctx.save();
+        ctx.translate(360, 155 + Math.sin(t * 2.5) * 4);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-310, -42, 620, 84, 18); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 28px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(state.hookText, 0, 10);
+        ctx.restore();
+      } else if (state.prop === 'eq') {
+        ctx.save();
+        ctx.translate(360, 1215);
+        const barW = 14, gap = 8;
+        const totalW = state.freqBands.length * (barW + gap);
+        for (let i = 0; i < state.freqBands.length; i++) {
+          const val = Math.max(8, state.freqBands[i] * 75);
+          const x = -totalW / 2 + i * (barW + gap);
+          ctx.fillStyle = i % 2 === 0 ? '#38bdf8' : '#818cf8';
+          ctx.beginPath();
+          ctx.roundRect(x, -val / 2, barW, val, 7);
+          ctx.fill();
+        }
+        ctx.restore();
       }
     }
 
+    // Frame-rate independent animation loop (60 FPS on mobile)
+    let lastTimestamp = null;
+
     function animate(ms) {
-      const t = ms / 1000;
+      if (lastTimestamp === null) lastTimestamp = ms;
+      const dt = clamp((ms - lastTimestamp) / 1000, 0.001, 0.05);
+      lastTimestamp = ms;
+      const t = state.time;
 
-      state.blinkTimer++;
-      if (state.blinkTimer > 180) {
-        state.isBlinking = true;
-        if (state.blinkTimer > 190) {
-          state.isBlinking = false;
-          state.blinkTimer = 0;
-        }
-      }
-
+      // Audio Frequency Band Extraction (Low, Mid, High + 16 EQ bands)
       if (state.isPlayingMedia) {
         if (analyser && dataArray) {
           analyser.getByteFrequencyData(dataArray);
-          let sum = 0;
-          for (let i = 0; i < 32; i++) sum += dataArray[i];
-          const avg = sum / 32;
-          state.audioLevel = avg > 15 ? Math.min(1, (avg - 15) / 110) : 0;
+          let lowSum = 0, midSum = 0, highSum = 0;
+          for (let i = 0; i < 12; i++) lowSum += dataArray[i];
+          for (let i = 12; i < 28; i++) midSum += dataArray[i];
+          for (let i = 28; i < 52; i++) highSum += dataArray[i];
+
+          const lowAvg = lowSum / 12;
+          const midAvg = midSum / 16;
+          const highAvg = highSum / 24;
+
+          state.audioLevel = lowAvg > 14 ? clamp((lowAvg - 14) / 105, 0, 1) : 0;
+          state.midFreqLevel = midAvg > 12 ? clamp((midAvg - 12) / 95, 0, 1) : 0;
+          state.highFreqLevel = highAvg > 10 ? clamp((highAvg - 10) / 85, 0, 1) : 0;
+
+          for (let b = 0; b < 16; b++) {
+            state.freqBands[b] = damp(state.freqBands[b], dataArray[b * 2] / 255, 18, dt);
+          }
         } else {
-          state.audioLevel = Math.abs(Math.sin(t * 14)) * 0.75;
+          state.audioLevel = Math.abs(Math.sin(t * 14)) * 0.78;
+          state.midFreqLevel = Math.abs(Math.sin(t * 11 + 1)) * 0.55;
+          state.highFreqLevel = Math.abs(Math.cos(t * 9)) * 0.5;
+          for (let b = 0; b < 16; b++) {
+            state.freqBands[b] = Math.abs(Math.sin(t * 10 + b * 0.6)) * 0.7;
+          }
         }
       } else if (state.manualTalk) {
-        state.audioLevel = Math.abs(Math.sin(t * 13)) * 0.7;
+        state.audioLevel = Math.abs(Math.sin(t * 13)) * 0.72;
+        state.midFreqLevel = Math.abs(Math.sin(t * 9 + 0.8)) * 0.5;
+        state.highFreqLevel = Math.abs(Math.cos(t * 8)) * 0.45;
+        for (let b = 0; b < 16; b++) {
+          state.freqBands[b] = Math.abs(Math.sin(t * 9 + b * 0.5)) * 0.65;
+        }
       } else {
-        state.audioLevel *= 0.7;
+        state.audioLevel = damp(state.audioLevel, 0, 16, dt);
+        state.midFreqLevel = damp(state.midFreqLevel, 0, 16, dt);
+        state.highFreqLevel = damp(state.highFreqLevel, 0, 16, dt);
+        for (let b = 0; b < 16; b++) state.freqBands[b] = damp(state.freqBands[b], 0, 14, dt);
       }
 
-      try {
-        drawBackground(t);
-        drawCharacter(t);
-      } catch (err) {
-        console.error(err);
-      }
+      updateRigAndPhysics(dt);
+
+      ctx.clearRect(0, 0, 720, 1280);
+      drawBackground(t);
+
+      ctx.save();
+      ctx.translate(360, 640 + state.camY.x);
+      ctx.scale(state.camZoom.x, state.camZoom.x);
+      ctx.translate(-360, -640);
+      drawCharacter(t);
+      ctx.restore();
+
+      drawProps(t, state.rig.breathCycle);
+
       requestAnimationFrame(animate);
     }
 
