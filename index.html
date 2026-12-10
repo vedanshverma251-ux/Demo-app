@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="2D Creator Studio" />
+  <title>2D Creator Studio Pro</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #090d16;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      background: #111827;
+      border-bottom: 1px solid #1e293b;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .btn-xs {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .btn-xs:active { transform: scale(0.96); }
+    .btn-xs.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    .btn-xs.green { background: #16a34a; border-color: #22c55e; color: #fff; }
+    .btn-xs.red { background: #dc2626; border-color: #ef4444; color: #fff; }
+    .bg-dots { display: flex; gap: 4px; align-items: center; }
+    .dot {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 1.5px solid #475569; cursor: pointer;
+    }
+    .dot.active { border-color: #38bdf8; transform: scale(1.15); }
+    .script-panel {
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      padding: 6px 8px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .script-panel.open { display: flex; }
+    .script-box {
+      height: 54px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #f1f5f9;
+      background: #0f172a;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+    }
+    .script-controls { display: flex; gap: 5px; justify-content: space-between; align-items: center; }
+    .stage-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      min-height: 0;
+      position: relative;
+      background: #05080f;
+    }
+    canvas {
+      height: 100%;
+      max-width: 100%;
+      aspect-ratio: 9 / 16;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.65);
+      background: #111827;
+      display: block;
+    }
+    .rec-badge {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      z-index: 10;
+    }
+    .rec-badge.show { display: flex; }
+    .rec-dot { width: 7px; height: 7px; background: #fff; border-radius: 50%; animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: 0.2; } }
+    .dock {
+      background: #111827;
+      border-top: 1px solid #1e293b;
+      padding: 6px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .row {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      align-items: center;
+    }
+    .row::-webkit-scrollbar { display: none; }
+    .row-label {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 700;
+      text-transform: uppercase;
+      min-width: 44px;
+      flex-shrink: 0;
+    }
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1.3fr 0.8fr 1.2fr 0.9fr;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .action-btn {
+      padding: 7px 4px;
+      border-radius: 7px;
+      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .action-btn:active { transform: scale(0.97); }
+    body.fullscreen-clean .topbar,
+    body.fullscreen-clean .script-panel,
+    body.fullscreen-clean .dock,
+    body.fullscreen-clean .rec-badge { display: none !important; }
+    body.fullscreen-clean .stage-wrap { padding: 0; background: #000; }
+    body.fullscreen-clean canvas { border-radius: 0; width: 100vw; height: 100dvh; object-fit: contain; }
+    .fs-hint {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.85); color: #e2e8f0;
+      font-size: 11px; padding: 5px 12px; border-radius: 99px;
+      pointer-events: none; opacity: 0; transition: opacity 0.4s; z-index: 50;
+    }
+    body.fullscreen-clean .fs-hint.visible { opacity: 1; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 100;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+      width: 100%; max-width: 380px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    textarea {
+      width: 100%; height: 150px; background: #0f172a; color: #f8fafc;
+      border: 1px solid #334155; border-radius: 8px; padding: 8px; font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <button class="btn-xs active" id="btnOutfit" onclick="toggleOutfit()">👕 VYRO 18</button>
+    <div class="bg-dots">
+      <div class="dot active" style="background:#111827" onclick="setBg(0, this)" title="Dark Studio"></div>
+      <div class="dot" style="background:linear-gradient(135deg,#f97316,#7c3aed)" onclick="setBg(1, this)" title="Sunset"></div>
+      <div class="dot" style="background:#e2e8f0" onclick="setBg(2, this)" title="Light"></div>
+      <div class="dot" style="background:#00b140" onclick="setBg(3, this)" title="Green Screen"></div>
+    </div>
+    <button class="btn-xs" id="btnTalk" onclick="toggleManualTalk()">🗣️ Talk: OFF</button>
+    <button class="btn-xs" id="btnScriptToggle" onclick="toggleScriptPanel()">📜 Script</button>
+  </div>
+
+  <div class="script-panel" id="scriptPanel">
+    <div class="script-box" id="scriptDisplay"></div>
+    <div class="script-controls">
+      <div style="display:flex;gap:4px;">
+        <button class="btn-xs green" id="btnScroll" onclick="toggleScroll()">▶ Scroll</button>
+        <button class="btn-xs" onclick="resetScroll()">↺ Top</button>
+      </div>
+      <button class="btn-xs" onclick="openEditModal()">✏️ Edit Script</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap" id="stageWrap" onclick="handleStageClick()">
+    <div class="rec-badge" id="recBadge"><div class="rec-dot"></div><span id="recTimer">REC 00:00</span></div>
+    <canvas id="studioCanvas" width="720" height="1280"></canvas>
+  </div>
+  <div class="fs-hint" id="fsHint">Tap anywhere on screen to exit Full-Screen</div>
+
+  <div class="dock">
+    <div class="row">
+      <span class="row-label">Gesture</span>
+      <button class="btn-xs active" data-g="idle" onclick="setGesture('idle', this)">🧍 Idle</button>
+      <button class="btn-xs" data-g="wave" onclick="setGesture('wave', this)">👋 Wave</button>
+      <button class="btn-xs" data-g="point" onclick="setGesture('point', this)">👉 Point You</button>
+      <button class="btn-xs" data-g="explain" onclick="setGesture('explain', this)">🙌 Explain</button>
+    </div>
+    <div class="row">
+      <span class="row-label">Emote</span>
+      <button class="btn-xs active" data-e="friendly" onclick="setEmote('friendly', this)">😊 Friendly</button>
+      <button class="btn-xs" data-e="excited" onclick="setEmote('excited', this)">🤩 Excited</button>
+      <button class="btn-xs" data-e="thinking" onclick="setEmote('thinking', this)">🤔 Thinking</button>
+      <button class="btn-xs" data-e="mindblown" onclick="setEmote('mindblown', this)">🤯 Mind-Blown</button>
+      <button class="btn-xs" data-e="wink" onclick="setEmote('wink', this)">😉 Wink</button>
+      <button class="btn-xs" data-e="laugh" onclick="setEmote('laugh', this)">😄 Laugh</button>
+    </div>
+    <div class="row">
+      <span class="row-label">Props</span>
+      <button class="btn-xs active" data-p="none" onclick="setProp('none', this)">🚫 None</button>
+      <button class="btn-xs" data-p="notebook" onclick="setProp('notebook', this)">📓 Copy-Pen</button>
+      <button class="btn-xs" data-p="mic" onclick="setProp('mic', this)">🎙️ Mic</button>
+      <button class="btn-xs" data-p="hearts" onclick="setProp('hearts', this)">❤️ Hearts</button>
+    </div>
+    <div class="action-bar">
+      <label class="action-btn" style="background:#0284c7;cursor:pointer;">
+        🎵 Upload Audio
+        <input type="file" id="mediaInput" accept="audio/*,video/*" style="display:none" onchange="handleMediaUpload(event)" />
+      </label>
+      <button class="action-btn" id="btnPlayMedia" style="background:#334155;" onclick="toggleMediaPlay()">▶ Play</button>
+      <button class="action-btn" id="btnRec" style="background:#dc2626;" onclick="toggleRecord()">⏺ Rec Video</button>
+      <button class="action-btn" style="background:#4f46e5;" onclick="enterFullScreen()">📺 Clean FS</button>
+    </div>
+  </div>
+
+  <div class="modal" id="editModal">
+    <div class="modal-card">
+      <div style="font-weight:700;font-size:14px;">✏️ Edit Teleprompter Script</div>
+      <textarea id="scriptInput"></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn-xs" onclick="closeEditModal()">Cancel</button>
+        <button class="btn-xs green" onclick="saveScript()">Save Script</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="exportModal">
+    <div class="modal-card">
+      <div style="font-weight:700;font-size:14px;">🎬 Clean 9:16 Video Ready!</div>
+      <video id="previewVideo" controls playsinline style="width:100%;max-height:320px;border-radius:8px;background:#000;"></video>
+      <div style="display:flex;gap:8px;justify-content:space-between;">
+        <button class="btn-xs" onclick="closeExportModal()">Close</button>
+        <a id="downloadLink" download="avantika_2d_character.webm" class="btn-xs green" style="text-decoration:none;">⬇️ Save Video</a>
+      </div>
+    </div>
+  </div>
+
+  <video id="hiddenMedia" playsinline style="display:none;"></video>
+
+  <script>
+    const canvas = document.getElementById('studioCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let state = {
+      outfit: 'vyro',
+      bg: 0,
+      gesture: 'idle',
+      emote: 'friendly',
+      prop: 'none',
+      manualTalk: false,
+      audioLevel: 0,
+      isPlayingMedia: false,
+      blinkTimer: 0,
+      isBlinking: false
+    };
+
+    const defaultScript = `Yeh video khaas maine tumhare liye banayi hai, Avantika... isliye dhyan se sunna!
+
+Kya aapke saath bhi aisa hota hai ki jaise hi aap padhne baithte ho, dimaag mein alag-alag thoughts aane lagte hain? Ki aaj school mein kya hua, khana kaisa tha, khelne jaana hai, ya koi aur kaam yaad aa gaya—aur aap turant distract ho jaate ho?
+
+Actually, yeh isliye hota hai kyunki hamare brain ko multitasking ki aadat lag chuki hai. Ise fix karne ka simple tareeka hai: bas ek copy aur pen lo, jo bhi thoughts chal rahe hain unhein likh do, aur bolo ki inke baare mein baad mein sochunga. Dheere-dheere aapka focus boost hoga!
+
+Avantika... ab aayi baat samajh mein? Ab dhyan se padhna, theek hai... tumhare exams achhe jaayein!`;
+
+    const scriptDisplay = document.getElementById('scriptDisplay');
+    scriptDisplay.innerText = defaultScript;
+
+    let scrollInterval = null;
+    function toggleScriptPanel() {
+      document.getElementById('scriptPanel').classList.toggle('open');
+    }
+    function toggleScroll() {
+      const btn = document.getElementById('btnScroll');
+      if (scrollInterval) {
+        clearInterval(scrollInterval);
+        scrollInterval = null;
+        btn.innerText = '▶ Scroll';
+      } else {
+        scrollInterval = setInterval(() => { scriptDisplay.scrollTop += 1; }, 45);
+        btn.innerText = '⏸ Pause';
+      }
+    }
+    function resetScroll() { scriptDisplay.scrollTop = 0; }
+    function openEditModal() {
+      document.getElementById('scriptInput').value = scriptDisplay.innerText;
+      document.getElementById('editModal').classList.add('open');
+    }
+    function closeEditModal() { document.getElementById('editModal').classList.remove('open'); }
+    function saveScript() {
+      scriptDisplay.innerText = document.getElementById('scriptInput').value;
+      closeEditModal();
+    }
+
+    function toggleOutfit() {
+      state.outfit = state.outfit === 'vyro' ? 'goat' : 'vyro';
+      const btn = document.getElementById('btnOutfit');
+      btn.innerText = state.outfit === 'vyro' ? '👕 VYRO 18' : '👕 GOAT Red';
+      btn.style.background = state.outfit === 'vyro' ? '#2563eb' : '#dc2626';
+    }
+    function setBg(idx, el) {
+      state.bg = idx;
+      document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function toggleManualTalk() {
+      state.manualTalk = !state.manualTalk;
+      const btn = document.getElementById('btnTalk');
+      btn.innerText = state.manualTalk ? '🗣️ Talk: ON' : '🗣️ Talk: OFF';
+      btn.classList.toggle('green', state.manualTalk);
+    }
+    function setGesture(g, el) {
+      state.gesture = g;
+      document.querySelectorAll('[data-g]').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function setEmote(e, el) {
+      state.emote = e;
+      document.querySelectorAll('[data-e]').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function setProp(p, el) {
+      state.prop = p;
+      document.querySelectorAll('[data-p]').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    const mediaEl = document.getElementById('hiddenMedia');
+    let audioCtx = null, analyser = null, dataArray = null, mediaSource = null, destNode = null;
+
+    function handleMediaUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      mediaEl.src = url;
+      mediaEl.load();
+
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          dataArray = new Uint8Array(analyser.frequencyBinCount);
+          mediaSource = audioCtx.createMediaElementSource(mediaEl);
+          destNode = audioCtx.createMediaStreamDestination();
+          mediaSource.connect(analyser);
+          analyser.connect(audioCtx.destination);
+          mediaSource.connect(destNode);
+        }
+      } catch (err) {
+        console.warn('WebAudio fallback active', err);
+      }
+
+      playMedia();
+    }
+
+    function playMedia() {
+      if (!mediaEl.src) return;
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      mediaEl.play();
+      state.isPlayingMedia = true;
+      document.getElementById('btnPlayMedia').innerText = '⏸ Pause';
+      document.getElementById('btnPlayMedia').style.background = '#16a34a';
+    }
+
+    function toggleMediaPlay() {
+      if (!mediaEl.src) {
+        alert('Pehle "Upload Audio" par tap karke apni audio ya screen-recorded video chunein!');
+        return;
+      }
+      if (mediaEl.paused) {
+        playMedia();
+      } else {
+        mediaEl.pause();
+        state.isPlayingMedia = false;
+        document.getElementById('btnPlayMedia').innerText = '▶ Play';
+        document.getElementById('btnPlayMedia').style.background = '#334155';
+      }
+    }
+
+    mediaEl.onended = () => {
+      state.isPlayingMedia = false;
+      state.audioLevel = 0;
+      document.getElementById('btnPlayMedia').innerText = '▶ Play';
+      document.getElementById('btnPlayMedia').style.background = '#334155';
+    };
+
+    function enterFullScreen() {
+      document.body.classList.add('fullscreen-clean');
+      const hint = document.getElementById('fsHint');
+      hint.classList.add('visible');
+      setTimeout(() => hint.classList.remove('visible'), 2600);
+      if (mediaEl.src && mediaEl.paused) playMedia();
+    }
+    function handleStageClick() {
+      if (document.body.classList.contains('fullscreen-clean')) {
+        document.body.classList.remove('fullscreen-clean');
+      }
+    }
+
+    let mediaRecorder = null, recordedChunks = [], recInterval = null, recSeconds = 0;
+
+    function toggleRecord() {
+      const btn = document.getElementById('btnRec');
+      const badge = document.getElementById('recBadge');
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        clearInterval(recInterval);
+        badge.classList.remove('show');
+        btn.innerText = '⏺ Rec Video';
+        btn.style.background = '#dc2626';
+        return;
+      }
+
+      try {
+        const canvasStream = canvas.captureStream(30);
+        const tracks = [...canvasStream.getVideoTracks()];
+        if (destNode && destNode.stream) {
+          tracks.push(...destNode.stream.getAudioTracks());
+        }
+        const combinedStream = new MediaStream(tracks);
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+
+        mediaRecorder = mimeType ? new MediaRecorder(combinedStream, { mimeType }) : new MediaRecorder(combinedStream);
+        recordedChunks = [];
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: mimeType || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const vid = document.getElementById('previewVideo');
+          const link = document.getElementById('downloadLink');
+          vid.src = url;
+          link.href = url;
+          document.getElementById('exportModal').classList.add('open');
+        };
+
+        mediaRecorder.start();
+        recSeconds = 0;
+        document.getElementById('recTimer').innerText = 'REC 00:00';
+        badge.classList.add('show');
+        btn.innerText = '⏹ Stop & Save';
+        btn.style.background = '#16a34a';
+        recInterval = setInterval(() => {
+          recSeconds++;
+          const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
+          const s = String(recSeconds % 60).padStart(2, '0');
+          document.getElementById('recTimer').innerText = `REC ${m}:${s}`;
+        }, 1000);
+
+        if (mediaEl.src && mediaEl.paused) playMedia();
+      } catch (err) {
+        alert('Direct recording is browser mein block hai—kripya "Clean FS" button daba kar phone ka Screen Recorder use karein!');
+      }
+    }
+
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.remove('open');
+      document.getElementById('previewVideo').pause();
+    }
+
+    function drawBackground(t) {
+      if (state.bg === 0) {
+        const g = ctx.createLinearGradient(0, 0, 0, 1280);
+        g.addColorStop(0, '#0f172a');
+        g.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 720, 1280);
+    
