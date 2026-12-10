@@ -508,4 +508,339 @@ Avantika... ab aayi baat samajh mein? Ab dhyan se padhna, theek hai... tumhare e
 
         if (mediaEl.src && mediaEl.paused) playMedia();
       } catch (err) {
-        alert('Direct recording is browser mein block hai—kripya "Clean FS" button daba kar phone 
+        alert('Direct recording is browser mein block hai—kripya "Clean FS" button daba kar phone ka Screen Recorder use karein!');
+      }
+    }
+
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.remove('open');
+      document.getElementById('previewVideo').pause();
+    }
+
+    function drawBackground(t) {
+      if (state.bg === 0) {
+        const g = ctx.createLinearGradient(0, 0, 0, 1280);
+        g.addColorStop(0, '#0f172a');
+        g.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 720, 1280);
+        const rg = ctx.createRadialGradient(360, 560, 40, 360, 560, 420);
+        rg.addColorStop(0, 'rgba(56, 189, 248, 0.16)');
+        rg.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, 720, 1280);
+      } else if (state.bg === 1) {
+        const g = ctx.createLinearGradient(0, 0, 720, 1280);
+        g.addColorStop(0, '#fb923c');
+        g.addColorStop(0.5, '#db2777');
+        g.addColorStop(1, '#4c1d95');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 720, 1280);
+      } else if (state.bg === 2) {
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(0, 0, 720, 1280);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(360, 620, 310, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#00b140';
+        ctx.fillRect(0, 0, 720, 1280);
+      }
+    }
+
+    function drawCharacter(t) {
+      const breathe = Math.sin(t * 2.5) * 6;
+      const headBob = Math.sin(t * 3.2) * (state.audioLevel > 0.05 ? 7 : 3);
+      const cx = 360;
+
+      let headTilt = 0;
+      if (state.emote === 'thinking') headTilt = -0.09;
+      if (state.emote === 'excited') headTilt = Math.sin(t * 8) * 0.05;
+      if (state.emote === 'wink') headTilt = 0.06;
+
+      const skin = '#f7cbb2';
+      const skinShadow = '#e0ac8e';
+      const hair = '#18181b';
+      const shirtMain = state.outfit === 'vyro' ? '#5c3a21' : '#b91c1c';
+      const shirtDark = state.outfit === 'vyro' ? '#3f2614' : '#7f1d1d';
+
+      ctx.save();
+      ctx.fillStyle = shirtMain;
+      ctx.beginPath();
+      ctx.moveTo(190, 1280);
+      ctx.lineTo(210, 860 + breathe);
+      ctx.quadraticCurveTo(360, 810 + breathe, 510, 860 + breathe);
+      ctx.lineTo(530, 1280);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = shirtDark;
+      ctx.beginPath();
+      ctx.arc(360, 855 + breathe, 68, 0, Math.PI, false);
+      ctx.fill();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '900 42px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.outfit === 'vyro' ? 'VYRO' : 'GOAT', 360, 1025 + breathe);
+      ctx.font = '800 32px system-ui, sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(state.outfit === 'vyro' ? '18' : '07', 360, 1068 + breathe);
+
+      ctx.fillStyle = skinShadow;
+      ctx.fillRect(322, 745 + breathe, 76, 115);
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(360, 845 + breathe, 64, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      drawArms(t, breathe, skin, shirtMain);
+
+      ctx.save();
+      ctx.translate(cx, 610 + breathe + headBob);
+      ctx.rotate(headTilt);
+
+      ctx.fillStyle = skinShadow;
+      ctx.beginPath(); ctx.ellipse(-122, 10, 18, 30, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(122, 10, 18, 30, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = skin;
+      ctx.beginPath();
+      ctx.moveTo(-118, -50);
+      ctx.quadraticCurveTo(-122, 95, 0, 148);
+      ctx.quadraticCurveTo(122, 95, 118, -50);
+      ctx.quadraticCurveTo(118, -155, 0, -155);
+      ctx.quadraticCurveTo(-118, -155, -118, -50);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.18)';
+      ctx.beginPath(); ctx.ellipse(-65, 38, 24, 13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(65, 38, 24, 13, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = hair;
+      ctx.beginPath();
+      ctx.moveTo(-124, -25);
+      ctx.quadraticCurveTo(-135, -175, 0, -180);
+      ctx.quadraticCurveTo(135, -175, 124, -25);
+      ctx.quadraticCurveTo(115, -95, 45, -108);
+      ctx.quadraticCurveTo(15, -85, -10, -105);
+      ctx.quadraticCurveTo(-85, -105, -124, -25);
+      ctx.fill();
+
+      ctx.strokeStyle = '#1f2937';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      const browLift = (state.emote === 'excited' || state.emote === 'mindblown') ? -12 : (state.emote === 'thinking' ? -6 : 0);
+      ctx.beginPath(); ctx.moveTo(-72, -45 + browLift); ctx.quadraticCurveTo(-48, -56 + browLift, -24, -45 + browLift); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(24, -45); ctx.quadraticCurveTo(48, -56, 72, -45); ctx.stroke();
+
+      drawEyes();
+
+      ctx.strokeStyle = skinShadow;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, -12);
+      ctx.lineTo(-7, 24);
+      ctx.lineTo(6, 28);
+      ctx.stroke();
+
+      drawMouth(t);
+
+      ctx.restore();
+      ctx.restore();
+
+      drawProps(t, breathe);
+    }
+
+    function drawEyes() {
+      if (state.isBlinking) {
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(-68, -12); ctx.lineTo(-28, -12); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(28, -12); ctx.lineTo(68, -12); ctx.stroke();
+        return;
+      }
+
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.ellipse(-48, -12, 22, 16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      const pupilY = state.emote === 'thinking' ? -18 : -12;
+      ctx.beginPath(); ctx.arc(-48, pupilY, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(-51, pupilY - 3, 3.5, 0, Math.PI * 2); ctx.fill();
+
+      if (state.emote === 'wink') {
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(28, -10); ctx.quadraticCurveTo(48, -22, 68, -10); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.ellipse(48, -12, 22, 16, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.arc(48, pupilY, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(45, pupilY - 3, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function drawMouth(t) {
+      const openAmt = state.audioLevel * 34;
+      ctx.fillStyle = '#7f1d1d';
+      ctx.strokeStyle = '#991b1b';
+      ctx.lineWidth = 4;
+
+      if (openAmt > 3) {
+        ctx.beginPath();
+        ctx.ellipse(0, 68, 26, Math.min(26, openAmt), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.ellipse(0, 74, 14, Math.min(10, openAmt * 0.45), 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        if (state.emote === 'mindblown') {
+          ctx.arc(0, 68, 16, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (state.emote === 'laugh' || state.emote === 'excited') {
+          ctx.arc(0, 60, 30, 0.1 * Math.PI, 0.9 * Math.PI);
+          ctx.closePath();
+          ctx.fillStyle = '#fff';
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.arc(0, 58, 28, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function drawArms(t, breathe, skin, shirtMain) {
+      ctx.lineCap = 'round';
+      ctx.save();
+      let leftAngle = 0.15;
+      if (state.gesture === 'wave') leftAngle = -2.3 + Math.sin(t * 9) * 0.35;
+      if (state.gesture === 'explain') leftAngle = -0.6 + Math.sin(t * 5) * 0.15;
+
+      ctx.translate(500, 890 + breathe);
+      ctx.rotate(leftAngle);
+      ctx.fillStyle = shirtMain;
+      ctx.beginPath(); ctx.roundRect(-24, 0, 52, 95, 20); ctx.fill();
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.roundRect(-18, 85, 38, 130, 18); ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-20, 185, 42, 16);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(1, 193, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.arc(1, 222, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      let rightAngle = -0.15;
+      if (state.gesture === 'point') rightAngle = 1.1 + Math.sin(t * 6) * 0.12;
+      if (state.gesture === 'explain') rightAngle = 0.6 - Math.sin(t * 5) * 0.15;
+
+      ctx.translate(220, 890 + breathe);
+      ctx.rotate(rightAngle);
+      ctx.fillStyle = shirtMain;
+      ctx.beginPath(); ctx.roundRect(-28, 0, 52, 95, 20); ctx.fill();
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.roundRect(-20, 85, 38, 130, 18); ctx.fill();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(-20, 192); ctx.lineTo(18, 192); ctx.stroke();
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.arc(-1, 222, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawProps(t, breathe) {
+      const floatY = Math.sin(t * 3) * 8;
+      if (state.prop === 'notebook') {
+        ctx.save();
+        ctx.translate(155, 760 + floatY);
+        ctx.rotate(-0.12);
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.roundRect(-55, -70, 110, 140, 12); ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(-42, -55, 84, 110);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 3;
+        for (let y = -35; y <= 35; y += 18) {
+          ctx.beginPath(); ctx.moveTo(-30, y); ctx.lineTo(30, y); ctx.stroke();
+        }
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(45, -50); ctx.lineTo(25, 50); ctx.stroke();
+        ctx.restore();
+      } else if (state.prop === 'mic') {
+        ctx.save();
+        ctx.translate(360, 1170 + breathe * 0.4);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-10, 0, 20, 120);
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath(); ctx.roundRect(-28, -65, 56, 75, 28); ctx.fill();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-26, -28); ctx.lineTo(26, -28); ctx.stroke();
+        ctx.restore();
+      } else if (state.prop === 'hearts') {
+        ctx.font = '44px sans-serif';
+        ctx.fillText('❤️', 120, 440 + floatY);
+        ctx.fillText('💖', 540, 490 - floatY);
+        ctx.font = '32px sans-serif';
+        ctx.fillText('❤️', 520, 360 + floatY);
+      }
+    }
+
+    function animate(ms) {
+      const t = ms / 1000;
+
+      state.blinkTimer++;
+      if (state.blinkTimer > 180) {
+        state.isBlinking = true;
+        if (state.blinkTimer > 190) {
+          state.isBlinking = false;
+          state.blinkTimer = 0;
+        }
+      }
+
+      if (state.isPlayingMedia) {
+        if (analyser && dataArray) {
+          analyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < 32; i++) sum += dataArray[i];
+          const avg = sum / 32;
+          state.audioLevel = avg > 15 ? Math.min(1, (avg - 15) / 110) : 0;
+        } else {
+          state.audioLevel = Math.abs(Math.sin(t * 14)) * 0.75;
+        }
+      } else if (state.manualTalk) {
+        state.audioLevel = Math.abs(Math.sin(t * 13)) * 0.7;
+      } else {
+        state.audioLevel *= 0.7;
+      }
+
+      try {
+        drawBackground(t);
+        drawCharacter(t);
+      } catch (err) {
+        console.error(err);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
